@@ -1,5 +1,6 @@
 package io.github.drawerdev.musicplayer.lite.device;
 
+import android.annotation.TargetApi;
 import android.app.role.RoleManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -87,6 +88,7 @@ public final class MusicHome {
         return new Intent(Settings.ACTION_SETTINGS);
     }
 
+    @TargetApi(29)
     private static final class Api29RoleHelper {
         static Boolean isDefaultHome(Context context) {
             try {

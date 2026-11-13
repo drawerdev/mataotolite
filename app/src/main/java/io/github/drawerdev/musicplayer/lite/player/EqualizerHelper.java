@@ -1,9 +1,11 @@
 package io.github.drawerdev.musicplayer.lite.player;
 
+import android.annotation.TargetApi;
 import android.media.MediaPlayer;
 import android.media.audiofx.Equalizer;
 import java.util.Map;
 
+@TargetApi(9)
 public final class EqualizerHelper {
 
     public static final String[] FALLBACK_PRESETS = {

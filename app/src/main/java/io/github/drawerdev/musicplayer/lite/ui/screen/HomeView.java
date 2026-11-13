@@ -25,6 +25,7 @@ public final class HomeView extends FrameLayout {
         void onOpenPlaylist(PlaylistItem playlist);
         void onOpenEqualizer();
         void onOpenLicenses();
+        void onOpenAbout();
         void onRequestStoragePermission();
     }
 
@@ -170,6 +171,11 @@ public final class HomeView extends FrameLayout {
             @Override
             public void onOpenLicenses() {
                 if (callbacks != null) callbacks.onOpenLicenses();
+            }
+
+            @Override
+            public void onOpenAbout() {
+                if (callbacks != null) callbacks.onOpenAbout();
             }
         });
         views.add(settingsPage);

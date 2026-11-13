@@ -11,12 +11,33 @@ standard Android View toolkit and no libraries, so it runs on very old devices.
 - Optional home-screen (launcher) mode.
 - English and Japanese.
 
+## Download
+
+Get it from <https://drawerdev.github.io/> or this repository's Releases.
+Each release lists the APK's SHA-256 and the signing certificate's SHA-256 fingerprint.
+Copies from anywhere else may be fake.
+
+On Android 2.x–4.x, download the APK on a PC or another phone, then copy it to the device.
+
 ## Supported range
 
 | | |
 |---|---|
 | minSdk | 7 (Android 2.1) |
 | targetSdk | 23 (Android 6.0) |
+
+## Permissions
+
+The app has no `INTERNET` permission.
+
+| Permission | Why |
+|---|---|
+| `android.permission.READ_EXTERNAL_STORAGE` | To find and play the music files on the device. On Android 6.0 and later it is asked for when the library is first loaded. |
+| `android.permission.WRITE_EXTERNAL_STORAGE` (Android 5.1 and older only) | Declared, but the app does not write any files. |
+| `android.permission.WAKE_LOCK` | To keep the CPU running while music plays with the screen off. |
+| `android.permission.MODIFY_AUDIO_SETTINGS` | For the equalizer (Android 2.3 and later). |
+| `android.permission.ACCESS_NOTIFICATION_POLICY` | For "quiet mode" on Android 6.0 and later: muting the ringer and notification sounds needs Do Not Disturb access, which you grant in the system settings. |
+| `android.permission.FOREGROUND_SERVICE` | To keep playback running in the background, with its notification. |
 
 ## Tested on
 
@@ -31,15 +52,42 @@ or the `ANDROID_HOME` environment variable).
 
 ```sh
 ./gradlew assembleDebug
+./gradlew lint
 ```
 
-On Windows you can also run `build.cmd`, or `install.cmd` to build and install
-with adb. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+`lint` stops when an API newer than minSdk is used without a version check.
+On Windows you can also run `build.cmd`, or `install.cmd` to build and install with adb.
+
+Release signing reads `MATAOTOLITE_KEYSTORE`, `MATAOTOLITE_KEYSTORE_PASSWORD`,
+`MATAOTOLITE_KEY_ALIAS` and `MATAOTOLITE_KEY_PASSWORD` from `~/.gradle/gradle.properties`
+or the environment. Without them, `./gradlew assembleRelease` still succeeds and leaves the
+release APK unsigned; it never falls back to the debug key.
+
+## Report a problem
+
+Tap "copy error report" in Settings → about, then open an issue at
+<https://github.com/drawerdev/mataotolite/issues> and paste it.
+The report contains only the app version, the Android version and the device model.
 
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 The bundled Open Sans font is under the SIL Open Font License 1.1.
+
+AI is used in development.
+
+## Other apps by drawerdev
+
+- Mataoto — a music player and home screen (Android 5.0 and later)
+- Kurakagi — offline two-step verification codes (Android 2.1 and later)
+- HauntChat — an AI chat that works on old phones (Android 2.3 and later)
+
+See <https://drawerdev.github.io/> for the full list.
+
+## Support
+
+If you like the app, you can support drawerdev on OFUSE or GitHub Sponsors. The links are on <https://drawerdev.github.io/>.
 
 ---
 
@@ -55,12 +103,33 @@ Java と Android 標準の View だけで作り、ライブラリを使ってい
 - ホーム画面（ランチャー）としても使えます。
 - 英語と日本語。
 
+## 入手
+
+<https://drawerdev.github.io/> か、このリポジトリの Releases から入れてください。
+各リリースに、APK の SHA-256 と、署名の証明書の指紋（SHA-256）を載せています。
+ほかの場所から入れたものは、偽物の可能性があります。
+
+Android 2.x〜4.x では、PC や別のスマホで APK を保存してから、端末へ送ってください。
+
 ## 対応範囲
 
 | | |
 |---|---|
 | minSdk | 7（Android 2.1） |
 | targetSdk | 23（Android 6.0） |
+
+## 権限
+
+`INTERNET` の権限はありません。
+
+| 権限 | 使う理由 |
+|---|---|
+| `android.permission.READ_EXTERNAL_STORAGE` | 端末の中の音楽ファイルを探して再生するため。Android 6.0 以上では、最初にライブラリを読むときに確認します。 |
+| `android.permission.WRITE_EXTERNAL_STORAGE`（Android 5.1 以下だけ） | 宣言していますが、ファイルは書き込みません。 |
+| `android.permission.WAKE_LOCK` | 画面を消して再生している間、CPU を止めないため。 |
+| `android.permission.MODIFY_AUDIO_SETTINGS` | イコライザー（Android 2.3 以上）のため。 |
+| `android.permission.ACCESS_NOTIFICATION_POLICY` | Android 6.0 以上の「quiet mode」で、着信音と通知音を消すため。「マナーモード（通知の鳴動制限）へのアクセス」の許可が要り、システムの設定で許可します。 |
+| `android.permission.FOREGROUND_SERVICE` | 通知を出して、裏で再生を続けるため。 |
 
 ## 動作確認済み
 
@@ -74,12 +143,38 @@ Java と Android 標準の View だけで作り、ライブラリを使ってい
 
 ```sh
 ./gradlew assembleDebug
+./gradlew lint
 ```
 
-Windows では `build.cmd`（ビルド）や `install.cmd`（ビルドして adb で入れる）も使えます。
 APK は `app/build/outputs/apk/debug/app-debug.apk` にできます。
+`lint` は、minSdk より新しい API を版の確かめなしに使うと止まります。
+Windows では `build.cmd`（ビルド）や `install.cmd`（ビルドして adb で入れる）も使えます。
+
+release の署名は、`~/.gradle/gradle.properties` か環境変数の `MATAOTOLITE_KEYSTORE`・
+`MATAOTOLITE_KEYSTORE_PASSWORD`・`MATAOTOLITE_KEY_ALIAS`・`MATAOTOLITE_KEY_PASSWORD` を読みます。
+無ければ `./gradlew assembleRelease` は署名なしの APK を作ります（debug の鍵では署名しません）。
+
+## 問題の報告
+
+設定 →「情報」の「エラー報告をコピー」を押してから、
+<https://github.com/drawerdev/mataotolite/issues> に新しい issue を作って貼り付けてください。
+報告に入るのは、アプリの版・Android の版・機種名だけです。
 
 ## ライセンス
 
 GPL-3.0-or-later。[LICENSE](LICENSE) と [NOTICE](NOTICE) を見てください。
 同梱のフォント Open Sans は SIL Open Font License 1.1 です。
+
+開発に AI を使っています。
+
+## drawerdev のほかのアプリ
+
+- Mataoto — 音楽プレイヤー兼ホーム（Android 5.0 以上）
+- Kurakagi — オフラインの 2 段階認証（Android 2.1 以上）
+- HauntChat — 古い端末でも使える AI チャット（Android 2.3 以上）
+
+一覧は <https://drawerdev.github.io/> にあります。
+
+## 応援
+
+気に入ったら、OFUSE や GitHub Sponsors で drawerdev を応援できます。案内は <https://drawerdev.github.io/> にあります。

@@ -1,8 +1,10 @@
 package io.github.drawerdev.musicplayer.lite.player;
 
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.media.AudioManager;
 
+@TargetApi(8)
 public final class AudioFocusHelper {
 
     public interface Callback {

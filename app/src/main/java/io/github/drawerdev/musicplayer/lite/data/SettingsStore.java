@@ -1,5 +1,6 @@
 package io.github.drawerdev.musicplayer.lite.data;
 
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -71,6 +72,7 @@ public final class SettingsStore {
         }
     }
 
+    @TargetApi(9)
     private static final class Api9Editor {
         static void apply(SharedPreferences.Editor editor) {
             editor.apply();

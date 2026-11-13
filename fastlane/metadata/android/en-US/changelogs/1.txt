@@ -1,0 +1,5 @@
+First release.
+
+* Music player and optional home screen for Android 2.1 and later, in one APK.
+* Equalizer, sleep timer, playlists, accent colors, English and Japanese.
+* About screen at the bottom of Settings, with a copyable error report.

@@ -43,6 +43,7 @@ public final class SettingsPageView extends ScrollView {
     public interface Callbacks {
         void onOpenEqualizer();
         void onOpenLicenses();
+        void onOpenAbout();
     }
 
     private final AppState appState;
@@ -929,7 +930,7 @@ public final class SettingsPageView extends ScrollView {
             }
         });
 
-        String ver = "1.0.0-lite";
+        String ver = "";
         try {
             PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
             if (pi != null && pi.versionName != null) ver = pi.versionName;
@@ -951,6 +952,14 @@ public final class SettingsPageView extends ScrollView {
                     int remaining = 10 - versionTapCount;
                     Toast.makeText(ctx, String.format(s.tapsToSecret, remaining), Toast.LENGTH_SHORT).show();
                 }
+            }
+        });
+
+        // The About screen stays the last row of Settings (common drawerdev rule).
+        addActionRow(ctx, t, s.aboutTitle, s.aboutRowDesc, new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (callbacks != null) callbacks.onOpenAbout();
             }
         });
     }

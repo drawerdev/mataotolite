@@ -1,5 +1,6 @@
 package io.github.drawerdev.musicplayer.lite.player;
 
+import android.annotation.TargetApi;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -89,6 +90,7 @@ public final class AudioOutputs {
         return Api17Helper.outputSampleRate(context);
     }
 
+    @TargetApi(17)
     private static final class Api17Helper {
         static Integer outputSampleRate(Context context) {
             try {
@@ -103,6 +105,7 @@ public final class AudioOutputs {
         }
     }
 
+    @TargetApi(23)
     private static final class Api23Helper {
         private static final int TYPE_BLE_HEADSET = 26;
         private static final int TYPE_BLE_SPEAKER = 27;

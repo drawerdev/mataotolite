@@ -1,5 +1,6 @@
 package io.github.drawerdev.musicplayer.lite.player;
 
+import android.annotation.TargetApi;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -794,7 +795,7 @@ public final class PlaybackService extends Service {
         launch.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) {
-            piFlags |= 0x04000000; // PendingIntent.FLAG_IMMUTABLE
+            piFlags |= PendingIntent.FLAG_IMMUTABLE; // constant, inlined at compile time
         }
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0, launch, piFlags);
 
@@ -815,6 +816,7 @@ public final class PlaybackService extends Service {
         return n;
     }
 
+    @TargetApi(11)
     private static final class Api11NotificationHelper {
         @SuppressWarnings("deprecation")
         static Notification build(
@@ -841,6 +843,7 @@ public final class PlaybackService extends Service {
         }
     }
 
+    @TargetApi(16)
     private static final class Api16NotificationHelper {
         @SuppressWarnings("deprecation")
         static Notification buildWithActions(
@@ -867,6 +870,7 @@ public final class PlaybackService extends Service {
         }
     }
 
+    @TargetApi(26)
     private static final class Api26NotificationHelper {
         static void ensureChannel(Context context) {
             try {

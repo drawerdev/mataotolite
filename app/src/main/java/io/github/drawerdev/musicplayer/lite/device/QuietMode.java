@@ -1,5 +1,6 @@
 package io.github.drawerdev.musicplayer.lite.device;
 
+import android.annotation.TargetApi;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
@@ -97,6 +98,7 @@ public final class QuietMode {
         return Api23Helper.isExternallyUnmuted(context);
     }
 
+    @TargetApi(23)
     private static final class Api23Helper {
         static boolean hasAccess(Context context) {
             try {

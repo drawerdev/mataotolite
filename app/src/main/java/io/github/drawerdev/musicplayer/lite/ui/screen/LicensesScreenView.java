@@ -76,6 +76,24 @@ public final class LicensesScreenView extends LinearLayout {
         body.setOrientation(VERTICAL);
         body.setPadding(t.pageMarginPx, t.dp(10f), t.pageMarginPx, t.dp(24f));
 
+        TextView appName = new TextView(context);
+        appName.setText("Mataoto Lite");
+        appName.setTextColor(Theme.TEXT_PRIMARY);
+        appName.setTypeface(t.lightFont);
+        appName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        body.addView(appName);
+
+        TextView appLicense = new TextView(context);
+        appLicense.setText("Copyright © 2026 drawerdev\n"
+                + "Licensed under the GNU General Public License, version 3 or later (GPL-3.0-or-later).\n"
+                + "https://www.gnu.org/licenses/gpl-3.0.html");
+        appLicense.setTextColor(Theme.TEXT_SECONDARY);
+        appLicense.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        LayoutParams alp = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.topMargin = t.dp(6f);
+        alp.bottomMargin = t.dp(22f);
+        body.addView(appLicense, alp);
+
         TextView fontName = new TextView(context);
         fontName.setText("Open Sans Light");
         fontName.setTextColor(Theme.TEXT_PRIMARY);

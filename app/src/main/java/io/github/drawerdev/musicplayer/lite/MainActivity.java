@@ -1,5 +1,6 @@
 package io.github.drawerdev.musicplayer.lite;
 
+import android.annotation.TargetApi;
 import android.Manifest;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -33,6 +34,7 @@ import io.github.drawerdev.musicplayer.lite.ui.AppState;
 import io.github.drawerdev.musicplayer.lite.ui.Theme;
 import io.github.drawerdev.musicplayer.lite.ui.screen.DeskClockScreenView;
 import io.github.drawerdev.musicplayer.lite.ui.screen.DetailScreenView;
+import io.github.drawerdev.musicplayer.lite.ui.screen.AboutScreenView;
 import io.github.drawerdev.musicplayer.lite.ui.screen.EqualizerScreenView;
 import io.github.drawerdev.musicplayer.lite.ui.screen.HomeView;
 import io.github.drawerdev.musicplayer.lite.ui.screen.LicensesScreenView;
@@ -281,6 +283,11 @@ public final class MainActivity extends Activity implements
             }
 
             @Override
+            public void onOpenAbout() {
+                openAboutScreen();
+            }
+
+            @Override
             public void onRequestStoragePermission() {
                 requestStoragePermission();
             }
@@ -386,6 +393,22 @@ public final class MainActivity extends Activity implements
             }
         });
         pushScreen(ev);
+    }
+
+    private void openAboutScreen() {
+        if (topScreen() instanceof AboutScreenView) return;
+        AboutScreenView av = new AboutScreenView(this, appState, new Runnable() {
+            @Override
+            public void run() {
+                popScreen();
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                openLicensesScreen();
+            }
+        });
+        pushScreen(av);
     }
 
     private void openLicensesScreen() {
@@ -817,6 +840,7 @@ public final class MainActivity extends Activity implements
         }
     }
 
+    @TargetApi(21)
     private static final class Api21WindowHelper {
         static void apply(Window w) {
             if (w != null) {
@@ -829,6 +853,7 @@ public final class MainActivity extends Activity implements
         }
     }
 
+    @TargetApi(23)
     private static final class Api23PermissionHelper {
         static boolean hasReadStorage(Context ctx) {
             return ctx.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -840,6 +865,7 @@ public final class MainActivity extends Activity implements
         }
     }
 
+    @TargetApi(27)
     private static final class Api27LockScreenHelper {
         static void setShowWhenLocked(Activity act, boolean show) {
             act.setShowWhenLocked(show);

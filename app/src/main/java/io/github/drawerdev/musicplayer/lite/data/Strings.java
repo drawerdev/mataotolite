@@ -147,6 +147,27 @@ public final class Strings {
     public final String hideApp;
     public final String unhideApp;
     public final String back;
+    // about screen (bottom of settings). Same order and headings in every drawerdev app.
+    public final String aboutTitle;
+    public final String aboutRowDesc;
+    public final String aboutVersion;
+    public final String aboutBy;
+    public final String aboutTagline;
+    public final String aboutOfficialTitle;
+    public final String aboutOfficialNote;
+    public final String aboutThisAppTitle;
+    public final String aboutThisAppBody;
+    public final String aboutReportTitle;
+    public final String aboutReportCopy;
+    public final String aboutReportCopied;
+    public final String aboutReportWhere;
+    public final String aboutOtherAppsTitle;
+    public final String aboutOtherMataoto;
+    public final String aboutOtherKurakagi;
+    public final String aboutOtherHauntChat;
+    public final String aboutLicenseTitle;
+    public final String aboutLicenseBody;
+    public final String aboutLicenseOpen;
 
     private Strings(boolean ja) {
         this.isJapanese = ja;
@@ -164,7 +185,7 @@ public final class Strings {
             equalizer = "イコライザー";
             equalizerDesc = "周波数とプリセットを調整します";
             licenses = "ライセンス";
-            licensesDesc = "このアプリが使っているフォント";
+            licensesDesc = "GPL-3.0-or-later・フォント Open Sans（OFL 1.1）";
             showLicenseText = "全文を表示";
             hideLicenseText = "全文を閉じる";
             language = "言語";
@@ -281,6 +302,26 @@ public final class Strings {
             hideApp = "隠す";
             unhideApp = "apps に戻す";
             back = "戻る";
+            aboutTitle = "情報";
+            aboutRowDesc = "版・公式の入手先・問題の報告";
+            aboutVersion = "版 %1$s（%2$d）";
+            aboutBy = "by drawerdev";
+            aboutTagline = "古い Android のためのアプリを作っています";
+            aboutOfficialTitle = "公式の入手先";
+            aboutOfficialNote = "ここ以外から入れたものは偽物の可能性があります。";
+            aboutThisAppTitle = "このアプリについて";
+            aboutThisAppBody = "通信しません。広告・追跡なし。";
+            aboutReportTitle = "問題の報告";
+            aboutReportCopy = "エラー報告をコピー";
+            aboutReportCopied = "報告用の情報をコピーしました（アプリの版・Android の版・機種名だけ）";
+            aboutReportWhere = "次の場所に新しい issue を作って貼り付けてください:";
+            aboutOtherAppsTitle = "ほかのアプリ";
+            aboutOtherMataoto = "Mataoto — 音楽プレイヤー兼ホーム（Android 5.0 以上）";
+            aboutOtherKurakagi = "Kurakagi — オフラインの 2 段階認証（Android 2.1 以上）";
+            aboutOtherHauntChat = "HauntChat — 古い端末でも使える AI チャット（Android 2.3 以上）";
+            aboutLicenseTitle = "ライセンス";
+            aboutLicenseBody = "GPL-3.0-or-later。ソースは GitHub（github.com/drawerdev/mataotolite）から入手できます。同梱のフォント Open Sans は SIL Open Font License 1.1 です。";
+            aboutLicenseOpen = "ライセンスの全文を見る";
         } else {
             accentColor = "accent color";
             scanSettings = "scan settings";
@@ -295,7 +336,7 @@ public final class Strings {
             equalizer = "equalizer";
             equalizerDesc = "adjust frequencies and presets";
             licenses = "licenses";
-            licensesDesc = "bundled font license";
+            licensesDesc = "GPL-3.0-or-later, Open Sans font (OFL 1.1)";
             showLicenseText = "show full text";
             hideLicenseText = "hide full text";
             language = "language";
@@ -412,6 +453,26 @@ public final class Strings {
             hideApp = "hide";
             unhideApp = "move back to apps";
             back = "back";
+            aboutTitle = "about";
+            aboutRowDesc = "version, official download, report a problem";
+            aboutVersion = "Version %1$s (%2$d)";
+            aboutBy = "by drawerdev";
+            aboutTagline = "Apps for old Android phones";
+            aboutOfficialTitle = "official download";
+            aboutOfficialNote = "Copies installed from anywhere else may be fake.";
+            aboutThisAppTitle = "about this app";
+            aboutThisAppBody = "The app does not use the network. No ads, no tracking.";
+            aboutReportTitle = "report a problem";
+            aboutReportCopy = "copy error report";
+            aboutReportCopied = "Error report copied (app version, Android version and device model only)";
+            aboutReportWhere = "Paste it into a new issue at:";
+            aboutOtherAppsTitle = "other apps";
+            aboutOtherMataoto = "Mataoto — a music player and home screen (Android 5.0 and later)";
+            aboutOtherKurakagi = "Kurakagi — offline two-step verification codes (Android 2.1 and later)";
+            aboutOtherHauntChat = "HauntChat — an AI chat that works on old phones (Android 2.3 and later)";
+            aboutLicenseTitle = "license";
+            aboutLicenseBody = "GPL-3.0-or-later. The source code is available on GitHub (github.com/drawerdev/mataotolite). The bundled Open Sans font is under the SIL Open Font License 1.1.";
+            aboutLicenseOpen = "view license texts";
         }
     }
 
