@@ -78,6 +78,7 @@ public final class MainActivity extends Activity implements
     private boolean isResumed = false;
     private boolean receiversRegistered = false;
     private boolean screenOffRegistered = false;
+    private boolean mediaRegistered = false;
     private boolean progressTimerRunning = false;
     private boolean backArmed = false;
     private long lastPlayerOpenUptimeMs = 0L;
@@ -116,6 +117,25 @@ public final class MainActivity extends Activity implements
             if (recentlyVisible && appState != null && appState.lockScreenPlayer && appState.getCurrentSong() != null) {
                 openPlayerScreen();
             }
+        }
+    };
+
+    // Coalesce bursts (MOUNTED + SCANNER_FINISHED, several volumes) into one refresh.
+    private final Runnable mediaRefreshRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (appState != null && appState.hasStoragePermission) {
+                appState.refreshMediaLibrary();
+            }
+        }
+    };
+
+    private final BroadcastReceiver mediaReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (appState == null || !appState.hasStoragePermission) return;
+            handler.removeCallbacks(mediaRefreshRunnable);
+            handler.postDelayed(mediaRefreshRunnable, 1500L);
         }
     };
 
@@ -174,6 +194,17 @@ public final class MainActivity extends Activity implements
         try {
             registerReceiver(screenOffReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
             screenOffRegistered = true;
+        } catch (Throwable ignored) {
+        }
+
+        // As the home app we start before storage is mounted; reload the library once it is.
+        try {
+            IntentFilter mediaFilter = new IntentFilter();
+            mediaFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
+            mediaFilter.addAction(Intent.ACTION_MEDIA_SCANNER_FINISHED);
+            mediaFilter.addDataScheme("file");
+            registerReceiver(mediaReceiver, mediaFilter);
+            mediaRegistered = true;
         } catch (Throwable ignored) {
         }
 
@@ -659,6 +690,14 @@ public final class MainActivity extends Activity implements
             } catch (Throwable ignored) {
             }
             screenOffRegistered = false;
+        }
+        handler.removeCallbacks(mediaRefreshRunnable);
+        if (mediaRegistered) {
+            try {
+                unregisterReceiver(mediaReceiver);
+            } catch (Throwable ignored) {
+            }
+            mediaRegistered = false;
         }
         if (appState != null) {
             appState.removeLibraryListener(this);
