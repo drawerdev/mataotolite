@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="768"
     android:viewportHeight="768">
     <path
-        android:fillColor="#002222"
+        android:fillColor="#D80073"
         android:pathData="M0,0h768v768h-768z" />
     <group
         android:translateX="-128"

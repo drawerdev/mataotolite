@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  Mataoto Lite app icon, master (icon spec v2). 108 x 108 grid.
+  Magenta background (#D80073) paired with the Mataoto motif.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <rect id="background" width="108" height="108" fill="#D80073"/>
+  <g id="foreground" transform="scale(0.140625) translate(-128,-128)">
+    <path d="M738.6,406.3A250,250 0 1,1 555.4,265.8" fill="none" stroke="#FFFFFF" stroke-width="46"/>
+    <path fill="#FFFFFF" d="M566.2,204.7L544.6,326.9L657.8,283.9Z"/>
+    <path fill="#FFFFFF" d="M388,610a70,70 0 1,0 140,0a70,70 0 1,0 -140,0Z"/>
+    <path fill="#FFFFFF" d="M494,352h134v74h-100v184h-34Z"/>
+  </g>
+</svg>
