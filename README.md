@@ -19,7 +19,7 @@ Copies from anywhere else may be fake.
 
 On Android 2.x–4.x, download the APK on a PC or another phone, then copy it to the device.
 
-## Supported range
+## Designed for
 
 | | |
 |---|---|
@@ -39,11 +39,28 @@ The app has no `INTERNET` permission.
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | For "quiet mode" on Android 6.0 and later: muting the ringer and notification sounds needs Do Not Disturb access, which you grant in the system settings. |
 | `android.permission.FOREGROUND_SERVICE` | To keep playback running in the background, with its notification. |
 
-## Tested on
+## Tested by the author
 
-| Device | Android | Date |
-|---|---|---|
-| VFD 200 | 5.1 | 2026-11 |
+| Device | Android | How | What was checked | Date |
+|---|---|---|---|---|
+| Sony Xperia acro HD (SO-03D) | 4.0.4 | real phone | Used as the home screen and music player. After a restart, the music list comes back on its own (no reload needed). | 2026-11 |
+| Vodafone VFD 200 | 5.1 | real phone | Used every day as the home screen and music player | 2026-11 |
+| Emulator | 2.3.7 | emulator | Install, launch, the music list, starting playback, the screens. The sound itself was not checked. | 2026-11 |
+
+Not checked on a real phone yet: anything on Android 2.x, including headphone buttons and how the app waits for the SD card after a restart. Android 3.x has not been checked at all.
+Headphone, Bluetooth and lock-screen buttons are not supported yet.
+
+Known limits:
+- On Android 4.0.x, some `.m4a` files (the "fragmented MP4" kind, often made by download tools) show in the list but do not play. This is a limit of the old Android player.
+- On Android 2.3, a few symbols (such as the charging mark) show as an empty box.
+
+## Reports from users
+
+| Device | Android | Result | Report | Date |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+Does it work on your phone? Tell us with the "Device report" issue form, or the form at <https://drawerdev.github.io/>.
 
 ## Build
 
@@ -69,6 +86,7 @@ release APK unsigned; it never falls back to the debug key.
 Tap "copy error report" in Settings → about, then open an issue at
 <https://github.com/drawerdev/mataotolite/issues> and paste it.
 The report contains only the app version, the Android version and the device model.
+No GitHub account? Use the form at <https://drawerdev.github.io/r/>.
 
 ## License
 
@@ -111,7 +129,7 @@ Java と Android 標準の View だけで作り、ライブラリを使ってい
 
 Android 2.x〜4.x では、PC や別のスマホで APK を保存してから、端末へ送ってください。
 
-## 対応範囲
+## 設計の対象
 
 | | |
 |---|---|
@@ -131,11 +149,28 @@ Android 2.x〜4.x では、PC や別のスマホで APK を保存してから、
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | Android 6.0 以上の「quiet mode」で、着信音と通知音を消すため。「マナーモード（通知の鳴動制限）へのアクセス」の許可が要り、システムの設定で許可します。 |
 | `android.permission.FOREGROUND_SERVICE` | 通知を出して、裏で再生を続けるため。 |
 
-## 動作確認済み
+## 作者が確かめた範囲
 
-| 機種 | Android | 日付 |
-|---|---|---|
-| VFD 200 | 5.1 | 2026-11 |
+| 機種 | Android | 確かめ方 | 何を確かめたか | 日付 |
+|---|---|---|---|---|
+| Sony Xperia acro HD（SO-03D） | 4.0.4 | 実機 | ホーム画面と音楽プレイヤーとして使用。再起動したあと、読み込み直さなくても曲の一覧が出る | 2026-11 |
+| Vodafone VFD 200 | 5.1 | 実機 | ホーム画面と音楽プレイヤーとして毎日使用 | 2026-11 |
+| エミュレーター | 2.3.7 | エミュレーター | 入れる、起動、曲の一覧、再生の開始、画面。音そのものは確かめていません | 2026-11 |
+
+実機ではまだ確かめていないもの: Android 2.x のすべて（イヤホンのボタン、再起動したあと SD カードを待つ間合いを含む）。Android 3.x は、まったく確かめていません。
+イヤホン・Bluetooth・ロック画面のボタンには、まだ対応していません。
+
+分かっている制限:
+- Android 4.0.x では、一部の `.m4a`（ダウンロードの道具が作る「fragmented MP4」の形）が、一覧には出ますが再生できません。古い Android の再生の仕組みの制限です。
+- Android 2.3 では、いくつかの記号（充電の印など）が空の四角になります。
+
+## 利用者の報告
+
+| 機種 | Android | 結果 | 報告 | 日付 |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+お使いの端末で動きましたか？ Issue の「動作の報告」か、<https://drawerdev.github.io/> のフォームで知らせてください。
 
 ## ビルド
 
@@ -159,6 +194,7 @@ release の署名は、`~/.gradle/gradle.properties` か環境変数の `MATAOTO
 設定 →「情報」の「エラー報告をコピー」を押してから、
 <https://github.com/drawerdev/mataotolite/issues> に新しい issue を作って貼り付けてください。
 報告に入るのは、アプリの版・Android の版・機種名だけです。
+GitHub のアカウントが無い方は、<https://drawerdev.github.io/r/> のフォームから送れます。
 
 ## ライセンス
 
