@@ -11,6 +11,10 @@ standard Android View toolkit and no libraries, so it runs on very old devices.
 - Optional home-screen (launcher) mode.
 - English and Japanese.
 
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="180" alt="Screenshot 1"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="180" alt="Screenshot 2"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="180" alt="Screenshot 3"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="180" alt="Screenshot 4">
+
+Screenshots: Android 2.3.7 emulator, with demo songs made for the screenshots.
+
 ## Download
 
 Get it from <https://drawerdev.github.io/> or this repository's Releases.
@@ -129,6 +133,10 @@ Java と Android 標準の View だけで作り、ライブラリを使ってい
 - 端末に入っている音楽を再生します。
 - ホーム画面（ランチャー）としても使えます。
 - 英語と日本語。
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="180" alt="Screenshot 1"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="180" alt="Screenshot 2"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="180" alt="Screenshot 3"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="180" alt="Screenshot 4">
+
+画面: Android 2.3.7 のエミュレーター。曲は写し用のデモの曲です。
 
 ## 入手
 
