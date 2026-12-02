@@ -23,8 +23,11 @@ On Android 2.x–4.x, download the APK on a PC or another phone, then copy it to
 
 | | |
 |---|---|
+| Installs on | Android 2.1 – 14 |
 | minSdk | 7 (Android 2.1) |
-| targetSdk | 23 (Android 6.0) |
+| targetSdk | 23 (Android 6.0) — the rules the app follows, not an upper limit |
+
+Android 15 and later refuse to install apps that target Android 6.0 or lower, so Mataoto Lite cannot be installed there.
 
 ## Permissions
 
@@ -45,6 +48,7 @@ The app has no `INTERNET` permission.
 |---|---|---|---|---|
 | Sony Xperia acro HD (SO-03D) | 4.0.4 | real phone | Used as the home screen and music player. After a restart, the music list comes back on its own (no reload needed). | 2026-11 |
 | Vodafone VFD 200 | 5.1 | real phone | Used every day as the home screen and music player | 2026-11 |
+| Sony Xperia X Performance (LineageOS, not Sony's own Android) | 13 | real phone | Install and launch; the album list shows. | 2026-12 |
 | Emulator | 2.3.7 | emulator | Install, launch, the music list, starting playback, the screens. The sound itself was not checked. | 2026-11 |
 
 Not checked on a real phone yet: anything on Android 2.x, including headphone buttons and how the app waits for the SD card after a restart. Android 3.x has not been checked at all.
@@ -133,8 +137,11 @@ Android 2.x〜4.x では、PC や別のスマホで APK を保存してから、
 
 | | |
 |---|---|
+| 入れられる版 | Android 2.1〜14 |
 | minSdk | 7（Android 2.1） |
-| targetSdk | 23（Android 6.0） |
+| targetSdk | 23（Android 6.0）。合わせている決まりの版で、上限ではありません |
+
+Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない決まりがあるため、Mataoto Lite は入りません。
 
 ## 権限
 
@@ -155,6 +162,7 @@ Android 2.x〜4.x では、PC や別のスマホで APK を保存してから、
 |---|---|---|---|---|
 | Sony Xperia acro HD（SO-03D） | 4.0.4 | 実機 | ホーム画面と音楽プレイヤーとして使用。再起動したあと、読み込み直さなくても曲の一覧が出る | 2026-11 |
 | Vodafone VFD 200 | 5.1 | 実機 | ホーム画面と音楽プレイヤーとして毎日使用 | 2026-11 |
+| Sony Xperia X Performance（LineageOS。メーカーの Android ではありません） | 13 | 実機 | 入れる、起動、アルバムの一覧が出る | 2026-12 |
 | エミュレーター | 2.3.7 | エミュレーター | 入れる、起動、曲の一覧、再生の開始、画面。音そのものは確かめていません | 2026-11 |
 
 実機ではまだ確かめていないもの: Android 2.x のすべて（イヤホンのボタン、再起動したあと SD カードを待つ間合いを含む）。Android 3.x は、まったく確かめていません。
