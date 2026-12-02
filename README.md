@@ -48,7 +48,11 @@ The app has no `INTERNET` permission.
 |---|---|---|---|---|
 | Sony Xperia acro HD (SO-03D) | 4.0.4 | real phone | Everything | 2026-11 |
 | Vodafone VFD 200 | 5.1 | real phone | Everything | 2026-11 |
-| Sony Xperia X Performance (F8132) | 13 (LineageOS) | real phone | Install and launch only | 2026-12 |
+| Sony Xperia Z5 Compact (SO-02H) | 7.0 | real phone | Everything | 2026-12 |
+| Sony Xperia X Compact (SO-02J) | 8.0 | real phone | Everything | 2026-12 |
+| Oilsky M308 | 9 | real phone | Everything | 2026-12 |
+| Sony Xperia XZ2 Premium (SOV38) | 10 | real phone | Everything | 2026-12 |
+| Sony Xperia X Performance (F8132) | 13 (LineageOS) | real phone | Everything | 2026-12 |
 | Emulator | 2.3.7 | emulator | Everything except the sound | 2026-11 |
 
 Not checked on a real phone yet: anything on Android 2.x, including headphone buttons and how the app waits for the SD card after a restart. Android 3.x has not been checked at all.
@@ -162,7 +166,11 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 |---|---|---|---|---|
 | Sony Xperia acro HD（SO-03D） | 4.0.4 | 実機 | 一通り | 2026-11 |
 | Vodafone VFD 200 | 5.1 | 実機 | 一通り | 2026-11 |
-| Sony Xperia X Performance（F8132） | 13（LineageOS） | 実機 | 起動まで | 2026-12 |
+| Sony Xperia Z5 Compact（SO-02H） | 7.0 | 実機 | 一通り | 2026-12 |
+| Sony Xperia X Compact（SO-02J） | 8.0 | 実機 | 一通り | 2026-12 |
+| Oilsky M308 | 9 | 実機 | 一通り | 2026-12 |
+| Sony Xperia XZ2 Premium（SOV38） | 10 | 実機 | 一通り | 2026-12 |
+| Sony Xperia X Performance（F8132） | 13（LineageOS） | 実機 | 一通り | 2026-12 |
 | エミュレーター | 2.3.7 | エミュレーター | 音以外 | 2026-11 |
 
 実機ではまだ確かめていないもの: Android 2.x のすべて（イヤホンのボタン、再起動したあと SD カードを待つ間合いを含む）。Android 3.x は、まったく確かめていません。
