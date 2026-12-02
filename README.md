@@ -54,6 +54,7 @@ The app has no `INTERNET` permission.
 | Sony Xperia XZ2 Premium (SOV38) | 10 | real phone | Everything | 2026-12 |
 | Sony Xperia X Performance (F8132) | 13 (LineageOS) | real phone | Everything | 2026-12 |
 | Emulator | 2.3.7 | emulator | Everything except the sound | 2026-11 |
+| Emulator | 4.4.2 | emulator | Everything except the sound | 2026-12 |
 
 Not checked on a real phone yet: anything on Android 2.x, including headphone buttons and how the app waits for the SD card after a restart. Android 3.x has not been checked at all.
 Headphone, Bluetooth and lock-screen buttons are not supported yet.
@@ -172,6 +173,7 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 | Sony Xperia XZ2 Premium（SOV38） | 10 | 実機 | 一通り | 2026-12 |
 | Sony Xperia X Performance（F8132） | 13（LineageOS） | 実機 | 一通り | 2026-12 |
 | エミュレーター | 2.3.7 | エミュレーター | 音以外 | 2026-11 |
+| エミュレーター | 4.4.2 | エミュレーター | 音以外 | 2026-12 |
 
 実機ではまだ確かめていないもの: Android 2.x のすべて（イヤホンのボタン、再起動したあと SD カードを待つ間合いを含む）。Android 3.x は、まったく確かめていません。
 イヤホン・Bluetooth・ロック画面のボタンには、まだ対応していません。
