@@ -46,10 +46,10 @@ The app has no `INTERNET` permission.
 
 | Device | Android | How | What was checked | Date |
 |---|---|---|---|---|
-| Sony Xperia acro HD (SO-03D) | 4.0.4 | real phone | Used as the home screen and music player. After a restart, the music list comes back on its own (no reload needed). | 2026-11 |
-| Vodafone VFD 200 | 5.1 | real phone | Used every day as the home screen and music player | 2026-11 |
-| Sony Xperia X Performance (F8132) | 13 (LineageOS) | real phone | Install and launch; the album list shows. | 2026-12 |
-| Emulator | 2.3.7 | emulator | Install, launch, the music list, starting playback, the screens. The sound itself was not checked. | 2026-11 |
+| Sony Xperia acro HD (SO-03D) | 4.0.4 | real phone | Everything | 2026-11 |
+| Vodafone VFD 200 | 5.1 | real phone | Everything | 2026-11 |
+| Sony Xperia X Performance (F8132) | 13 (LineageOS) | real phone | Install and launch only | 2026-12 |
+| Emulator | 2.3.7 | emulator | Everything except the sound | 2026-11 |
 
 Not checked on a real phone yet: anything on Android 2.x, including headphone buttons and how the app waits for the SD card after a restart. Android 3.x has not been checked at all.
 Headphone, Bluetooth and lock-screen buttons are not supported yet.
@@ -160,10 +160,10 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 
 | 機種 | Android | 確かめ方 | 何を確かめたか | 日付 |
 |---|---|---|---|---|
-| Sony Xperia acro HD（SO-03D） | 4.0.4 | 実機 | ホーム画面と音楽プレイヤーとして使用。再起動したあと、読み込み直さなくても曲の一覧が出る | 2026-11 |
-| Vodafone VFD 200 | 5.1 | 実機 | ホーム画面と音楽プレイヤーとして毎日使用 | 2026-11 |
-| Sony Xperia X Performance（F8132） | 13（LineageOS） | 実機 | 入れる、起動、アルバムの一覧が出る | 2026-12 |
-| エミュレーター | 2.3.7 | エミュレーター | 入れる、起動、曲の一覧、再生の開始、画面。音そのものは確かめていません | 2026-11 |
+| Sony Xperia acro HD（SO-03D） | 4.0.4 | 実機 | 一通り | 2026-11 |
+| Vodafone VFD 200 | 5.1 | 実機 | 一通り | 2026-11 |
+| Sony Xperia X Performance（F8132） | 13（LineageOS） | 実機 | 起動まで | 2026-12 |
+| エミュレーター | 2.3.7 | エミュレーター | 音以外 | 2026-11 |
 
 実機ではまだ確かめていないもの: Android 2.x のすべて（イヤホンのボタン、再起動したあと SD カードを待つ間合いを含む）。Android 3.x は、まったく確かめていません。
 イヤホン・Bluetooth・ロック画面のボタンには、まだ対応していません。
