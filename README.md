@@ -1,6 +1,40 @@
-# Mataoto Lite
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="">
+</p>
 
-Apps for old Android phones.
+<h1 align="center">Mataoto Lite</h1>
+
+<p align="center">
+  A light music player and home screen for old Android phones.<br>
+  古い Android のための、ホーム画面にもなる軽い音楽プレイヤー。
+</p>
+
+<p align="center">
+  <strong>Free · No ads · No network access · Android 2.1–14 · 0.2 MB · GPL-3.0-or-later</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/drawerdev/mataotolite/releases/latest"><strong>Download APK</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://drawerdev.github.io/#mataotolite"><strong>Website</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#日本語"><strong>日本語</strong></a>
+</p>
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="23%" alt="Home screen">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="23%" alt="Albums">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="23%" alt="Now playing">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="23%" alt="Controls">
+</p>
+
+<p align="center">
+  <sub>Screenshots: Android 2.3.7 emulator. The songs shown are demo songs made for the screenshots.</sub>
+</p>
+
+---
+
+## English
 
 Mataoto Lite is a lightweight music player that can also be used as your home
 screen. It is the light edition of Mataoto, written in plain Java with the
@@ -11,11 +45,7 @@ standard Android View toolkit and no libraries, so it runs on very old devices.
 - Optional home-screen (launcher) mode.
 - English and Japanese.
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="180" alt="Screenshot 1"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="180" alt="Screenshot 2"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="180" alt="Screenshot 3"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="180" alt="Screenshot 4">
-
-Screenshots: Android 2.3.7 emulator, with demo songs made for the screenshots.
-
-## Download
+### Download
 
 Get it from <https://drawerdev.github.io/> or this repository's Releases.
 Each release lists the APK's SHA-256 and the signing certificate's SHA-256 fingerprint.
@@ -23,7 +53,7 @@ Copies from anywhere else may be fake.
 
 On Android 2.x–4.x, download the APK on a PC or another phone, then copy it to the device.
 
-## Designed for
+### Designed for
 
 | | |
 |---|---|
@@ -33,7 +63,7 @@ On Android 2.x–4.x, download the APK on a PC or another phone, then copy it to
 
 Android 15 and later refuse to install apps that target Android 6.0 or lower, so Mataoto Lite cannot be installed there.
 
-## Permissions
+### Permissions
 
 The app has no `INTERNET` permission.
 
@@ -46,7 +76,7 @@ The app has no `INTERNET` permission.
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | For "quiet mode" on Android 6.0 and later: muting the ringer and notification sounds needs Do Not Disturb access, which you grant in the system settings. |
 | `android.permission.FOREGROUND_SERVICE` | To keep playback running in the background, with its notification. |
 
-## Tested by the author
+### Tested by the author
 
 | Device | Android | How | What was checked | Date |
 |---|---|---|---|---|
@@ -67,7 +97,7 @@ Known limits:
 - On Android 4.0.x, some `.m4a` files (the "fragmented MP4" kind, often made by download tools) show in the list but do not play. This is a limit of the old Android player.
 - On Android 2.3, a few symbols (such as the charging mark) show as an empty box.
 
-## Reports from users
+### Reports from users
 
 | Device | Android | Result | Report | Date |
 |---|---|---|---|---|
@@ -75,7 +105,7 @@ Known limits:
 
 Does it work on your phone? Tell us with the "Device report" issue form, or the form at <https://drawerdev.github.io/>.
 
-## Build
+### Build
 
 Requirements: JDK 21 and the Android SDK (set `sdk.dir` in `local.properties`
 or the `ANDROID_HOME` environment variable).
@@ -94,37 +124,35 @@ Release signing reads `MATAOTOLITE_KEYSTORE`, `MATAOTOLITE_KEYSTORE_PASSWORD`,
 or the environment. Without them, `./gradlew assembleRelease` still succeeds and leaves the
 release APK unsigned; it never falls back to the debug key.
 
-## Report a problem
+### Report a problem
 
 Tap "copy error report" in Settings → about, then open an issue at
 <https://github.com/drawerdev/mataotolite/issues> and paste it.
 The report contains only the app version, the Android version and the device model.
 No GitHub account? Use the form at <https://drawerdev.github.io/r/>.
 
-## License
+### License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 The bundled Open Sans font is under the SIL Open Font License 1.1.
 
 AI is used in development.
 
-## Other apps by drawerdev
+### Other apps by drawerdev
 
-- Mataoto — a music player and home screen (Android 5.0 and later)
-- Kurakagi — offline two-step verification codes (Android 2.1 and later)
-- HauntChat — an AI chat that works on old phones (Android 2.3 and later)
+- [Mataoto](https://github.com/drawerdev/mataoto) — Turn an old Android phone into a music player worth looking at. (Android 5.0+)
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old Android phones. (Android 2.1+)
+- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Bring your own key. (Android 2.3+)
 
 See <https://drawerdev.github.io/> for the full list.
 
-## Support
+### Support
 
 If you like the app, you can support drawerdev on OFUSE or GitHub Sponsors. The links are on <https://drawerdev.github.io/>.
 
 ---
 
-# Mataoto Lite（日本語）
-
-古い Android のためのアプリを作っています。
+## 日本語
 
 Mataoto Lite は、ホーム画面としても使える軽い音楽プレイヤーです。Mataoto の軽量版で、
 Java と Android 標準の View だけで作り、ライブラリを使っていないので、とても古い端末でも動きます。
@@ -134,11 +162,7 @@ Java と Android 標準の View だけで作り、ライブラリを使ってい
 - ホーム画面（ランチャー）としても使えます。
 - 英語と日本語。
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="180" alt="Screenshot 1"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="180" alt="Screenshot 2"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="180" alt="Screenshot 3"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="180" alt="Screenshot 4">
-
-画面: Android 2.3.7 のエミュレーター。曲は写し用のデモの曲です。
-
-## 入手
+### 入手
 
 <https://drawerdev.github.io/> か、このリポジトリの Releases から入れてください。
 各リリースに、APK の SHA-256 と、署名の証明書の指紋（SHA-256）を載せています。
@@ -146,7 +170,7 @@ Java と Android 標準の View だけで作り、ライブラリを使ってい
 
 Android 2.x〜4.x では、PC や別のスマホで APK を保存してから、端末へ送ってください。
 
-## 設計の対象
+### 設計の対象
 
 | | |
 |---|---|
@@ -156,7 +180,7 @@ Android 2.x〜4.x では、PC や別のスマホで APK を保存してから、
 
 Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない決まりがあるため、Mataoto Lite は入りません。
 
-## 権限
+### 権限
 
 `INTERNET` の権限はありません。
 
@@ -169,7 +193,7 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | Android 6.0 以上の「quiet mode」で、着信音と通知音を消すため。「マナーモード（通知の鳴動制限）へのアクセス」の許可が要り、システムの設定で許可します。 |
 | `android.permission.FOREGROUND_SERVICE` | 通知を出して、裏で再生を続けるため。 |
 
-## 作者が確かめた範囲
+### 作者が確かめた範囲
 
 | 機種 | Android | 確かめ方 | 何を確かめたか | 日付 |
 |---|---|---|---|---|
@@ -190,7 +214,7 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 - Android 4.0.x では、一部の `.m4a`（ダウンロードの道具が作る「fragmented MP4」の形）が、一覧には出ますが再生できません。古い Android の再生の仕組みの制限です。
 - Android 2.3 では、いくつかの記号（充電の印など）が空の四角になります。
 
-## 利用者の報告
+### 利用者の報告
 
 | 機種 | Android | 結果 | 報告 | 日付 |
 |---|---|---|---|---|
@@ -198,7 +222,7 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 
 お使いの端末で動きましたか？ Issue の「動作の報告」か、<https://drawerdev.github.io/> のフォームで知らせてください。
 
-## ビルド
+### ビルド
 
 必要なもの: JDK 21 と Android SDK（`local.properties` の `sdk.dir` か、環境変数 `ANDROID_HOME` で場所を指定）。
 
@@ -215,28 +239,28 @@ release の署名は、`~/.gradle/gradle.properties` か環境変数の `MATAOTO
 `MATAOTOLITE_KEYSTORE_PASSWORD`・`MATAOTOLITE_KEY_ALIAS`・`MATAOTOLITE_KEY_PASSWORD` を読みます。
 無ければ `./gradlew assembleRelease` は署名なしの APK を作ります（debug の鍵では署名しません）。
 
-## 問題の報告
+### 問題の報告
 
 設定 →「情報」の「エラー報告をコピー」を押してから、
 <https://github.com/drawerdev/mataotolite/issues> に新しい issue を作って貼り付けてください。
 報告に入るのは、アプリの版・Android の版・機種名だけです。
 GitHub のアカウントが無い方は、<https://drawerdev.github.io/r/> のフォームから送れます。
 
-## ライセンス
+### ライセンス
 
 GPL-3.0-or-later。[LICENSE](LICENSE) と [NOTICE](NOTICE) を見てください。
 同梱のフォント Open Sans は SIL Open Font License 1.1 です。
 
 開発に AI を使っています。
 
-## drawerdev のほかのアプリ
+### drawerdev のほかのアプリ
 
-- Mataoto — 音楽プレイヤー兼ホーム（Android 5.0 以上）
-- Kurakagi — オフラインの 2 段階認証（Android 2.1 以上）
-- HauntChat — 古い端末でも使える AI チャット（Android 2.3 以上）
+- [Mataoto](https://github.com/drawerdev/mataoto) — 古い Android を、眺めて楽しい音楽専用機に。（Android 5.0+）
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — 古い Android のための、通信しない 2 段階認証（TOTP）。（Android 2.1+）
+- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。キーは自分で用意します。（Android 2.3+）
 
 一覧は <https://drawerdev.github.io/> にあります。
 
-## 応援
+### 応援
 
 気に入ったら、OFUSE や GitHub Sponsors で drawerdev を応援できます。案内は <https://drawerdev.github.io/> にあります。
