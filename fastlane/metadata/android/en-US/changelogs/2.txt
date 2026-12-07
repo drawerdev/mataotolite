@@ -1,0 +1,9 @@
+Fixes for Android 2.x, found on a real 2.3.4 phone.
+
+* No dark band at the edges of scrolling screens.
+* The app list updates when apps are added, removed or moved to/from the SD card.
+* If the SD card is removed or shared over USB, playback stops and the start page says so. The queue is kept.
+* The charging mark and sort arrow no longer show as an empty box.
+* Artist and album screens no longer have a gray header.
+* An album whose tracks have different artists stays together.
+* New app icon.

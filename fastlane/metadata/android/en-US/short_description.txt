@@ -1,1 +1,1 @@
-A light music player and home screen for old Android phones (2.1 and later)
+A light music player and home screen for old Android phones (2.1–14)

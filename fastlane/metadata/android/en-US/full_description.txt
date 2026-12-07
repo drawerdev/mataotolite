@@ -1,4 +1,4 @@
-Mataoto Lite is a lightweight music player that can also be used as your home screen, in a tile-and-panorama style. It is the light edition of Mataoto, written in plain Java with the standard Android View toolkit and no libraries, so one APK runs from Android 2.1 upward.
+Mataoto Lite is a lightweight music player that can also be used as your home screen, in a tile-and-panorama style. It is the light edition of Mataoto, written in plain Java with the standard Android View toolkit and no libraries, so one APK runs on Android 2.1 to 14.
 
 * Plays the music stored on the device: tracks, albums, artists and your own playlists.
 * Optional home-screen (launcher) mode with a start page, an app list and a desk clock.
@@ -9,4 +9,4 @@ What it does not do:
 * No network access: the app has no INTERNET permission.
 * No ads, no tracking, no analytics, no crash reporting.
 
-Supported range: Android 2.1 (API 7) and later.
+Supported range: Android 2.1 (API 7) to 14. Android 15 and later do not allow it to be installed, because it targets Android 6.0.

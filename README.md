@@ -80,6 +80,7 @@ The app has no `INTERNET` permission.
 
 | Device | Android | How | What was checked | Date |
 |---|---|---|---|---|
+| Sony Ericsson Xperia arc (SO-01C) | 2.3.4 | real phone | Everything | 2026-12 |
 | Sony Xperia acro HD (SO-03D) | 4.0.4 | real phone | Everything | 2026-11 |
 | Vodafone VFD 200 | 5.1 | real phone | Everything | 2026-11 |
 | Sony Xperia Z5 Compact (SO-02H) | 7.0 | real phone | Everything | 2026-12 |
@@ -90,12 +91,11 @@ The app has no `INTERNET` permission.
 | Emulator | 2.3.7 | emulator | Everything except the sound | 2026-11 |
 | Emulator | 4.4.2 | emulator | Everything except the sound | 2026-12 |
 
-Not checked on a real phone yet: anything on Android 2.x, including headphone buttons and how the app waits for the SD card after a restart. Android 3.x has not been checked at all.
+Not checked on a real phone yet: Android 2.1 and 2.2. Android 3.x has not been checked at all.
 Headphone, Bluetooth and lock-screen buttons are not supported yet.
 
 Known limits:
 - On Android 4.0.x, some `.m4a` files (the "fragmented MP4" kind, often made by download tools) show in the list but do not play. This is a limit of the old Android player.
-- On Android 2.3, a few symbols (such as the charging mark) show as an empty box.
 
 ### Reports from users
 
@@ -197,6 +197,7 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 
 | 機種 | Android | 確かめ方 | 何を確かめたか | 日付 |
 |---|---|---|---|---|
+| Sony Ericsson Xperia arc（SO-01C） | 2.3.4 | 実機 | 一通り | 2026-12 |
 | Sony Xperia acro HD（SO-03D） | 4.0.4 | 実機 | 一通り | 2026-11 |
 | Vodafone VFD 200 | 5.1 | 実機 | 一通り | 2026-11 |
 | Sony Xperia Z5 Compact（SO-02H） | 7.0 | 実機 | 一通り | 2026-12 |
@@ -207,12 +208,11 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 | エミュレーター | 2.3.7 | エミュレーター | 音以外 | 2026-11 |
 | エミュレーター | 4.4.2 | エミュレーター | 音以外 | 2026-12 |
 
-実機ではまだ確かめていないもの: Android 2.x のすべて（イヤホンのボタン、再起動したあと SD カードを待つ間合いを含む）。Android 3.x は、まったく確かめていません。
+実機ではまだ確かめていないもの: Android 2.1・2.2。Android 3.x は、まったく確かめていません。
 イヤホン・Bluetooth・ロック画面のボタンには、まだ対応していません。
 
 分かっている制限:
 - Android 4.0.x では、一部の `.m4a`（ダウンロードの道具が作る「fragmented MP4」の形）が、一覧には出ますが再生できません。古い Android の再生の仕組みの制限です。
-- Android 2.3 では、いくつかの記号（充電の印など）が空の四角になります。
 
 ### 利用者の報告
 
