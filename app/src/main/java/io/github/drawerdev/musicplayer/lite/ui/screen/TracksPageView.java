@@ -138,6 +138,7 @@ public final class TracksPageView extends LinearLayout {
         addView(searchEdit, slp);
 
         listView = new ListView(context);
+        Theme.disableFadingEdges(listView);
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setDivider(null);
         listView.setDividerHeight(0);

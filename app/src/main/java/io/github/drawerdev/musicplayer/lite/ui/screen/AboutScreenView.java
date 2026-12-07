@@ -76,6 +76,7 @@ public final class AboutScreenView extends LinearLayout {
         addView(topBar);
 
         ScrollView scroll = new ScrollView(context);
+        Theme.disableFadingEdges(scroll);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout body = new LinearLayout(context);
         body.setOrientation(VERTICAL);

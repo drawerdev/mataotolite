@@ -90,6 +90,7 @@ public final class SettingsPageView extends ScrollView {
         this.scrollTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         setVerticalScrollBarEnabled(false);
         setClipChildren(true);
+        Theme.disableFadingEdges(this);
         setClipToPadding(false);
 
         Theme t = appState.theme;
@@ -628,6 +629,7 @@ public final class SettingsPageView extends ScrollView {
             super(context);
             this.touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
             setHorizontalScrollBarEnabled(false);
+            Theme.disableFadingEdges(this);
         }
 
         private boolean canScrollInDirection(float deltaX) {

@@ -6,11 +6,18 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.util.DisplayMetrics;
+import android.view.View;
 
 /**
  * Design tokens, Open Sans Light typography, and compact screen scaling for API 7-23.
  */
 public final class Theme {
+
+    // Android 2.x default theme draws fading edges; with clipToPadding=false they show as a band mid-screen.
+    public static void disableFadingEdges(View v) {
+        v.setVerticalFadingEdgeEnabled(false);
+        v.setHorizontalFadingEdgeEnabled(false);
+    }
 
     public static final int BG_TOP = 0xFF002222;
     public static final int BG_BOTTOM = 0xFF000000;

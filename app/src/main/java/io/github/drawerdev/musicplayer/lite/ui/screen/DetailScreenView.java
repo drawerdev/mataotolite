@@ -94,6 +94,7 @@ public final class DetailScreenView extends LinearLayout {
         headerBody.setPadding(0, t.statusBarHeightPx, 0, t.dp(8f));
 
         listView = new ListView(context);
+        Theme.disableFadingEdges(listView);
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setDivider(null);
         listView.setDividerHeight(0);

@@ -15,6 +15,7 @@ import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -41,6 +42,7 @@ import io.github.drawerdev.musicplayer.lite.ui.screen.LicensesScreenView;
 import io.github.drawerdev.musicplayer.lite.ui.screen.PlayerScreenView;
 import io.github.drawerdev.musicplayer.lite.ui.widget.GlowBackgroundView;
 import io.github.drawerdev.musicplayer.lite.ui.widget.MiniPlayerBar;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -79,6 +81,7 @@ public final class MainActivity extends Activity implements
     private boolean receiversRegistered = false;
     private boolean screenOffRegistered = false;
     private boolean mediaRegistered = false;
+    private boolean packagesRegistered = false;
     private boolean progressTimerRunning = false;
     private boolean backArmed = false;
     private long lastPlayerOpenUptimeMs = 0L;
@@ -133,9 +136,53 @@ public final class MainActivity extends Activity implements
     private final BroadcastReceiver mediaReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (appState == null || !appState.hasStoragePermission) return;
+            if (appState == null) return;
+            String action = intent != null ? intent.getAction() : null;
+            boolean lostAction = Intent.ACTION_MEDIA_UNMOUNTED.equals(action)
+                    || Intent.ACTION_MEDIA_SHARED.equals(action)
+                    || Intent.ACTION_MEDIA_EJECT.equals(action)
+                    || Intent.ACTION_MEDIA_REMOVED.equals(action)
+                    || Intent.ACTION_MEDIA_BAD_REMOVAL.equals(action);
+            // EJECT arrives while the state is still "mounted", hence the path check.
+            if (lostAction && (isPrimaryVolume(intent) || !AppState.isPrimaryStorageReadable())) {
+                handler.removeCallbacks(mediaRefreshRunnable);
+                appState.onPrimaryStorageLost();
+                return;
+            }
+            if (!appState.hasStoragePermission) return;
             handler.removeCallbacks(mediaRefreshRunnable);
             handler.postDelayed(mediaRefreshRunnable, 1500L);
+        }
+    };
+
+    private static boolean isPrimaryVolume(Intent intent) {
+        if (intent == null || intent.getData() == null) return false;
+        String path = intent.getData().getPath();
+        if (path == null) return false;
+        try {
+            String primary = Environment.getExternalStorageDirectory().getPath();
+            if (path.equals(primary)) return true;
+            return new File(path).getCanonicalPath().equals(new File(primary).getCanonicalPath());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private final Runnable appsReloadRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (appState != null && appState.musicHomeEnabled) {
+                appState.loadInstalledAppsAsync();
+            }
+        }
+    };
+
+    private final BroadcastReceiver packagesReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (appState == null || !appState.musicHomeEnabled) return;
+            handler.removeCallbacks(appsReloadRunnable);
+            handler.postDelayed(appsReloadRunnable, 1000L);
         }
     };
 
@@ -202,9 +249,33 @@ public final class MainActivity extends Activity implements
             IntentFilter mediaFilter = new IntentFilter();
             mediaFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
             mediaFilter.addAction(Intent.ACTION_MEDIA_SCANNER_FINISHED);
+            mediaFilter.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+            mediaFilter.addAction(Intent.ACTION_MEDIA_SHARED);
+            mediaFilter.addAction(Intent.ACTION_MEDIA_EJECT);
+            mediaFilter.addAction(Intent.ACTION_MEDIA_REMOVED);
+            mediaFilter.addAction(Intent.ACTION_MEDIA_BAD_REMOVAL);
             mediaFilter.addDataScheme("file");
             registerReceiver(mediaReceiver, mediaFilter);
             mediaRegistered = true;
+        } catch (Throwable ignored) {
+        }
+
+        // Keep the app list (Music Home mode) in step with installs and removals.
+        try {
+            IntentFilter pkgFilter = new IntentFilter();
+            pkgFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+            pkgFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+            pkgFilter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+            pkgFilter.addDataScheme("package");
+            registerReceiver(packagesReceiver, pkgFilter);
+            packagesRegistered = true;
+            if (Build.VERSION.SDK_INT >= 8) {
+                // Apps on the SD card: ACTION_EXTERNAL_APPLICATIONS_* (API 8) as literals.
+                IntentFilter extFilter = new IntentFilter();
+                extFilter.addAction("android.intent.action.EXTERNAL_APPLICATIONS_AVAILABLE");
+                extFilter.addAction("android.intent.action.EXTERNAL_APPLICATIONS_UNAVAILABLE");
+                registerReceiver(packagesReceiver, extFilter);
+            }
         } catch (Throwable ignored) {
         }
 
@@ -692,6 +763,14 @@ public final class MainActivity extends Activity implements
             screenOffRegistered = false;
         }
         handler.removeCallbacks(mediaRefreshRunnable);
+        handler.removeCallbacks(appsReloadRunnable);
+        if (packagesRegistered) {
+            try {
+                unregisterReceiver(packagesReceiver);
+            } catch (Throwable ignored) {
+            }
+            packagesRegistered = false;
+        }
         if (mediaRegistered) {
             try {
                 unregisterReceiver(mediaReceiver);

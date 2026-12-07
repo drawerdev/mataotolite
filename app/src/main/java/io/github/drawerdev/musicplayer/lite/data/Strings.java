@@ -115,6 +115,9 @@ public final class Strings {
     public final String showDeviceInfoDesc;
     public final String noMusicFound;
     public final String noMusicHint;
+    public final String sdCardUnavailable;
+    public final String sdCardUnavailableHint;
+    public final String playFailed;
     public final String showDemoLibrary;
     public final String exitDemoLibrary;
     public final String demoModeBanner;
@@ -273,6 +276,9 @@ public final class Strings {
             showDeviceInfoDesc = "時計の下に端末の型番と Android のバージョンを出します";
             noMusicFound = "音楽ファイルが見つかりません";
             noMusicHint = "端末の Music フォルダに MP3・FLAC・M4A などの曲を入れて「再読み込み」を押してください";
+            sdCardUnavailable = "SD カードが使えません";
+            sdCardUnavailableHint = "PC に USB ストレージとしてつないでいる間や、カードを抜いている間は曲を読めません。使えるようになると元に戻ります。";
+            playFailed = "この曲を再生できません";
             showDemoLibrary = "デモの画面を見る";
             exitDemoLibrary = "デモ表示を終了";
             demoModeBanner = "デモ表示中 — 曲を入れると実際に再生できます";
@@ -424,6 +430,9 @@ public final class Strings {
             showDeviceInfoDesc = "show phone model and Android version under the clock";
             noMusicFound = "no music files found";
             noMusicHint = "copy MP3, FLAC or M4A files into the phone's Music folder, then tap reload";
+            sdCardUnavailable = "sd card not available";
+            sdCardUnavailableHint = "songs can't be read while the sd card is connected to a PC as USB storage or removed. they come back when the card is available again.";
+            playFailed = "can't play this song";
             showDemoLibrary = "preview with demo library";
             exitDemoLibrary = "exit demo preview";
             demoModeBanner = "demo preview — add audio files to play real music";

@@ -64,6 +64,7 @@ public final class AlbumsPageView extends LinearLayout {
         header.addView(emptyView);
 
         listView = new ListView(context);
+        Theme.disableFadingEdges(listView);
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setDivider(null);
         listView.setDividerHeight(0);
@@ -89,7 +90,7 @@ public final class AlbumsPageView extends LinearLayout {
         titleView.setAccentColor(appState.accentColor);
         if (appState.albums.isEmpty()) {
             emptyView.setVisibility(VISIBLE);
-            emptyView.setText(s.noMusicFound);
+            emptyView.setText(appState.storageUnavailable ? s.sdCardUnavailable : s.noMusicFound);
         } else {
             emptyView.setVisibility(GONE);
         }

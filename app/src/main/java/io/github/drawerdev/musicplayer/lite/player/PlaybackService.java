@@ -26,6 +26,7 @@ import io.github.drawerdev.musicplayer.lite.data.MediaScanner;
 import io.github.drawerdev.musicplayer.lite.data.SettingsStore;
 import io.github.drawerdev.musicplayer.lite.data.Strings;
 import io.github.drawerdev.musicplayer.lite.model.Song;
+import io.github.drawerdev.musicplayer.lite.ui.AppState;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -597,8 +598,16 @@ public final class PlaybackService extends Service {
             mediaPlayer.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override
                 public boolean onError(MediaPlayer mp, int what, int extra) {
+                    boolean wanted = pendingAutoPlay || isPlaying;
                     isPrepared = false;
                     isPlaying = false;
+                    pendingAutoPlay = false;
+                    if (wanted) {
+                        abandonAudioFocus();
+                        stopForeground(false);
+                        updateNotification();
+                        showPlayFailedToast();
+                    }
                     notifyListeners();
                     return true;
                 }
@@ -607,8 +616,27 @@ public final class PlaybackService extends Service {
         } catch (Throwable t) {
             isPrepared = false;
             isPlaying = false;
+            pendingAutoPlay = false;
+            if (autoPlay) {
+                abandonAudioFocus();
+                stopForeground(false);
+                updateNotification();
+                showPlayFailedToast();
+            }
             notifyListeners();
         }
+    }
+
+    /** The primary storage went away (USB storage, eject): drop the player, keep the queue and position. */
+    public void releaseForStorageLoss() {
+        if (mediaPlayer == null && !isPlaying) return;
+        long pos = getCurrentPositionMs();
+        pauseInternal(true);
+        releaseMediaPlayer();
+        isPrepared = false;
+        pendingSeekMs = (int) pos;
+        cachedPositionMs = pos;
+        notifyListeners();
     }
 
     private void handleTrackCompletion() {
@@ -762,6 +790,12 @@ public final class PlaybackService extends Service {
     private void showSpeakerBlockedToast() {
         Strings strings = Strings.forCode(languageCode);
         Toast.makeText(this, strings.headphonesOnlyBlocked, Toast.LENGTH_SHORT).show();
+    }
+
+    private void showPlayFailedToast() {
+        Strings strings = Strings.forCode(languageCode);
+        String text = AppState.isPrimaryStorageReadable() ? strings.playFailed : strings.sdCardUnavailable;
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
 
     private void startForegroundCompat() {

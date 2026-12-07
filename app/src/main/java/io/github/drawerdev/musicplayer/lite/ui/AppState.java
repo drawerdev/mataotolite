@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -122,6 +123,8 @@ public final class AppState implements PlaybackService.Listener {
     public boolean hasStoragePermission = true;
     public boolean isScanning = false;
     public boolean isLoadingApps = false;
+    private boolean appsReloadPending = false;
+    public boolean storageUnavailable = false;
 
     public List<Song> rawDeviceSongs = Collections.emptyList();
     public List<Song> allSongs = Collections.emptyList();
@@ -297,12 +300,37 @@ public final class AppState implements PlaybackService.Listener {
         return demoModeEnabled && rawDeviceSongs.isEmpty();
     }
 
+    public static boolean isPrimaryStorageReadable() {
+        try {
+            String st = Environment.getExternalStorageState();
+            return Environment.MEDIA_MOUNTED.equals(st)
+                    || Environment.MEDIA_MOUNTED_READ_ONLY.equals(st);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /** Idempotent: the card is shared over USB or removed. Nothing is saved; queue and playlists stay. */
+    public void onPrimaryStorageLost() {
+        storageUnavailable = true;
+        isScanning = false;
+        if (service != null) service.releaseForStorageLoss();
+        rawDeviceSongs = Collections.emptyList();
+        m3uPlaylists = Collections.emptyList();
+        rebuildDerivedLibrary();
+    }
+
     public void refreshMediaLibrary() {
         if (!hasStoragePermission) {
             rawDeviceSongs = Collections.emptyList();
             rebuildDerivedLibrary();
             return;
         }
+        if (!isPrimaryStorageReadable()) {
+            onPrimaryStorageLost();
+            return;
+        }
+        storageUnavailable = false;
         isScanning = true;
         notifyLibraryListeners();
 
@@ -324,6 +352,11 @@ public final class AppState implements PlaybackService.Listener {
                 mainHandler.post(new Runnable() {
                     @Override
                     public void run() {
+                        if (storageUnavailable) {
+                            isScanning = false;
+                            rebuildDerivedLibrary();
+                            return;
+                        }
                         rawDeviceSongs = scanned;
                         availableFolders = folders;
                         m3uPlaylists = m3us;
@@ -340,7 +373,10 @@ public final class AppState implements PlaybackService.Listener {
     }
 
     public void loadInstalledAppsAsync() {
-        if (isLoadingApps) return;
+        if (isLoadingApps) {
+            appsReloadPending = true;
+            return;
+        }
         isLoadingApps = true;
         bgExecutor.execute(new Runnable() {
             @Override
@@ -385,6 +421,10 @@ public final class AppState implements PlaybackService.Listener {
                         installedApps = entries;
                         isLoadingApps = false;
                         notifyAppsListeners();
+                        if (appsReloadPending) {
+                            appsReloadPending = false;
+                            loadInstalledAppsAsync();
+                        }
                     }
                 });
             }

@@ -85,6 +85,7 @@ public final class PlaylistsPageView extends LinearLayout {
         header.addView(emptyHintView);
 
         listView = new ListView(context);
+        Theme.disableFadingEdges(listView);
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setDivider(null);
         listView.setDividerHeight(0);

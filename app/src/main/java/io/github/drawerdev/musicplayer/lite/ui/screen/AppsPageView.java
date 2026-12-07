@@ -102,6 +102,7 @@ public final class AppsPageView extends LinearLayout {
         footer.addView(hiddenAppsFooterBtn);
 
         listView = new ListView(context);
+        Theme.disableFadingEdges(listView);
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setDivider(null);
         listView.setDividerHeight(0);

@@ -167,6 +167,7 @@ public final class MetroDialogs {
         MetroTileView.addDivider(body, context, theme.dp(10f));
 
         ScrollView scroll = new ScrollView(context);
+        Theme.disableFadingEdges(scroll);
         LinearLayout listCol = new LinearLayout(context);
         listCol.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(listCol);

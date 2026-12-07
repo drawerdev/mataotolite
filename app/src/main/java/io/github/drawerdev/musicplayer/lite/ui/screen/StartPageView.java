@@ -102,6 +102,7 @@ public final class StartPageView extends ScrollView {
         Theme t = appState.theme;
 
         setVerticalScrollBarEnabled(false);
+        Theme.disableFadingEdges(this);
         setClipChildren(true);
         setClipToPadding(false);
         setPadding(0, 0, 0, t.miniPlayerClearancePx);
@@ -246,6 +247,33 @@ public final class StartPageView extends ScrollView {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = t.dp(12f);
             dynamicSection.addView(permBtn, lp);
+        } else if (appState.storageUnavailable) {
+            LinearLayout card = new LinearLayout(ctx);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setBackgroundColor(Theme.TILE_BG);
+            int pad = t.dp(14f);
+            card.setPadding(pad, pad, pad, pad);
+
+            TextView head = new TextView(ctx);
+            head.setText(s.sdCardUnavailable);
+            head.setTextColor(Theme.TEXT_PRIMARY);
+            head.setTypeface(t.boldFont);
+            head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            card.addView(head);
+
+            TextView hint = new TextView(ctx);
+            hint.setText(s.sdCardUnavailableHint);
+            hint.setTextColor(Theme.TEXT_SECONDARY);
+            hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            hlp.topMargin = t.dp(4f);
+            card.addView(hint, hlp);
+
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.bottomMargin = t.dp(12f);
+            dynamicSection.addView(card, clp);
         } else if (appState.isScanning) {
             TextView scanTv = new TextView(ctx);
             scanTv.setText(s.scanning);

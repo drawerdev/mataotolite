@@ -74,6 +74,7 @@ public final class EqualizerScreenView extends LinearLayout {
         addView(topBar);
 
         ScrollView scroll = new ScrollView(context);
+        Theme.disableFadingEdges(scroll);
         body = new LinearLayout(context);
         body.setOrientation(VERTICAL);
         body.setPadding(t.pageMarginPx, t.dp(8f), t.pageMarginPx, t.dp(24f));
