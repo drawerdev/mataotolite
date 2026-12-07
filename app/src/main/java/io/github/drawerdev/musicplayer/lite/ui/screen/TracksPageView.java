@@ -3,6 +3,7 @@ package io.github.drawerdev.musicplayer.lite.ui.screen;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -196,7 +197,9 @@ public final class TracksPageView extends LinearLayout {
         searchBg.setStroke(Math.max(1, appState.theme.dp(1f)), appState.accentColor);
         searchToggleBtn.setText(s.search);
         searchToggleBtn.setTextColor(searchVisible ? appState.accentColor : 0xD9FFFFFF);
-        sortCriteriaBtn.setText(("DATE_ADDED".equals(appState.sortCriteria) ? s.sortByDateAdded : s.sortByTitle) + " \u25BE");
+        sortCriteriaBtn.setText(("DATE_ADDED".equals(appState.sortCriteria) ? s.sortByDateAdded : s.sortByTitle)
+                // Android 2.x fonts lack U+25BE; U+25BC is there.
+                + (Build.VERSION.SDK_INT >= 19 ? " \u25BE" : " \u25BC"));
         sortCriteriaBtn.setTextColor(0xD9FFFFFF);
         sortOrderBtn.setText(appState.sortAscending ? s.ascending : s.descending);
         sortOrderBtn.setTextColor(0xD9FFFFFF);

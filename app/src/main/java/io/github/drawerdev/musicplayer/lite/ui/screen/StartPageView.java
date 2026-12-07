@@ -5,7 +5,10 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ImageSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -22,6 +25,7 @@ import io.github.drawerdev.musicplayer.lite.model.PlaylistItem;
 import io.github.drawerdev.musicplayer.lite.model.Song;
 import io.github.drawerdev.musicplayer.lite.ui.AppState;
 import io.github.drawerdev.musicplayer.lite.ui.Theme;
+import io.github.drawerdev.musicplayer.lite.ui.widget.BoltDrawable;
 import io.github.drawerdev.musicplayer.lite.ui.widget.MetroTileView;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -53,6 +57,7 @@ public final class StartPageView extends ScrollView {
     private TextView clockView;
     private TextView dateView;
     private TextView batteryView;
+    private BoltDrawable boltDrawable;
     private TextView deviceInfoView;
     private String editingPinKey = null;
 
@@ -200,7 +205,24 @@ public final class StartPageView extends ScrollView {
 
         if (appState.batteryLevel >= 0) {
             batteryView.setVisibility(VISIBLE);
-            batteryView.setText(appState.batteryLevel + (appState.isCharging ? "% \u26A1" : "%"));
+            if (Build.VERSION.SDK_INT >= 19) {
+                batteryView.setText(appState.batteryLevel + (appState.isCharging ? "% \u26A1" : "%"));
+            } else if (appState.isCharging) {
+                // Android 2.x fonts lack U+26A1: draw the bolt inline, right after the "%".
+                int color = batteryView.getCurrentTextColor();
+                int h = Math.round(batteryView.getTextSize() * 0.8f);
+                if (boltDrawable == null || boltDrawable.getColor() != color
+                        || boltDrawable.getBounds().height() != h) {
+                    boltDrawable = new BoltDrawable(color);
+                    boltDrawable.setBounds(0, 0, Math.round(h * 0.6f), h);
+                }
+                SpannableString text = new SpannableString(appState.batteryLevel + "% ⚡");
+                text.setSpan(new ImageSpan(boltDrawable, ImageSpan.ALIGN_BASELINE),
+                        text.length() - 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                batteryView.setText(text);
+            } else {
+                batteryView.setText(appState.batteryLevel + "%");
+            }
         } else {
             batteryView.setVisibility(GONE);
         }
