@@ -500,7 +500,8 @@ public final class AppState implements PlaybackService.Listener {
 
         for (int i = 0; i < source.size(); i++) {
             Song s = source.get(i);
-            String albumKey = s.album + "\n" + s.artist;
+            // Album title only, like Mataoto: an album whose tracks have different artists stays one album.
+            String albumKey = s.album;
             List<Song> aList = byAlbum.get(albumKey);
             if (aList == null) {
                 aList = new ArrayList<Song>();
@@ -532,12 +533,23 @@ public final class AppState implements PlaybackService.Listener {
             Song first = group.get(0);
             long maxDate = 0L;
             android.net.Uri art = null;
+            Map<String, Integer> artistCounts = new HashMap<String, Integer>();
+            String albumArtist = first.artist;
+            int albumArtistCount = 0;
             for (int i = 0; i < group.size(); i++) {
                 Song g = group.get(i);
                 if (g.dateAdded > maxDate) maxDate = g.dateAdded;
                 if (art == null && g.artworkUri != null) art = g.artworkUri;
+                Integer c = artistCounts.get(g.artist);
+                int n = (c != null ? c : 0) + 1;
+                artistCounts.put(g.artist, n);
+                // The most common track artist names the album; a tie keeps the earlier track's artist.
+                if (n > albumArtistCount) {
+                    albumArtist = g.artist;
+                    albumArtistCount = n;
+                }
             }
-            albumList.add(new AlbumItem(first.album, first.artist, art, group, maxDate));
+            albumList.add(new AlbumItem(first.album, albumArtist, art, group, maxDate));
         }
 
         final Collator collator = Collator.getInstance(Locale.getDefault());
@@ -781,6 +793,12 @@ public final class AppState implements PlaybackService.Listener {
         for (int i = 0; i < albums.size(); i++) {
             AlbumItem a = albums.get(i);
             if (a.title.equals(title) && a.artist.equals(artist)) return a;
+        }
+        // Albums are grouped by title alone, so a pin saved when the album was split by artist
+        // may name another artist. The title still finds it.
+        for (int i = 0; i < albums.size(); i++) {
+            AlbumItem a = albums.get(i);
+            if (a.title.equals(title)) return a;
         }
         return null;
     }
