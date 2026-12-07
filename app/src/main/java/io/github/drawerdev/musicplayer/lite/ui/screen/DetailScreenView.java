@@ -2,6 +2,7 @@ package io.github.drawerdev.musicplayer.lite.ui.screen;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -376,7 +377,11 @@ public final class DetailScreenView extends LinearLayout {
 
     private void addMarginDivider(Context ctx, Theme t) {
         View line = new View(ctx);
-        line.setBackgroundColor(Theme.DIVIDER);
+        // Not setBackgroundColor: on Android 2.x ColorDrawable fills the whole clip, and headerBody
+        // does not clip its children, so the 1px line painted the entire header gray.
+        GradientDrawable lineBg = new GradientDrawable();
+        lineBg.setColor(Theme.DIVIDER);
+        line.setBackgroundDrawable(lineBg);
         LayoutParams lp = new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
         lp.leftMargin = t.pageMarginPx;
         lp.rightMargin = t.pageMarginPx;
