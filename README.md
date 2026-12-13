@@ -70,7 +70,7 @@ The app has no `INTERNET` permission.
 | Permission | Why |
 |---|---|
 | `android.permission.READ_EXTERNAL_STORAGE` | To find and play the music files on the device. On Android 6.0 and later it is asked for when the library is first loaded. |
-| `android.permission.WRITE_EXTERNAL_STORAGE` (Android 5.1 and older only) | Declared, but the app does not write any files. |
+| `android.permission.WRITE_EXTERNAL_STORAGE` (Android 5.1 and older only) | For album art on Android 5.x: the system makes missing thumbnails on the spot, and asks the calling app for write access. The app itself does not write any files. |
 | `android.permission.WAKE_LOCK` | To keep the CPU running while music plays with the screen off. |
 | `android.permission.MODIFY_AUDIO_SETTINGS` | For the equalizer (Android 2.3 and later). |
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | For "quiet mode" on Android 6.0 and later: muting the ringer and notification sounds needs Do Not Disturb access, which you grant in the system settings. |
@@ -131,6 +131,8 @@ Tap "copy error report" in Settings → about, then open an issue at
 The report contains only the app version, the Android version and the device model.
 No GitHub account? Use the form at <https://drawerdev.github.io/r/>.
 
+Found a security problem? Please do not open a public issue. See [SECURITY.md](.github/SECURITY.md).
+
 ### License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
@@ -148,7 +150,7 @@ See <https://drawerdev.github.io/> for the full list.
 
 ### Support
 
-If you like the app, you can support drawerdev on OFUSE or GitHub Sponsors. The links are on <https://drawerdev.github.io/>.
+If you like the app, you can support drawerdev on [OFUSE](https://ofuse.me/drawerdev) (optional, changes nothing in the app).
 
 ---
 
@@ -187,7 +189,7 @@ Android 15 以降は、Android 6.0 以下向けのアプリを入れさせない
 | 権限 | 使う理由 |
 |---|---|
 | `android.permission.READ_EXTERNAL_STORAGE` | 端末の中の音楽ファイルを探して再生するため。Android 6.0 以上では、最初にライブラリを読むときに確認します。 |
-| `android.permission.WRITE_EXTERNAL_STORAGE`（Android 5.1 以下だけ） | 宣言していますが、ファイルは書き込みません。 |
+| `android.permission.WRITE_EXTERNAL_STORAGE`（Android 5.1 以下だけ） | Android 5.x でアルバムアートを出すため。まだ無い縮小画像をシステムがその場で作るとき、呼び出し側のアプリに書き込みの権限を求めます。アプリ自身はファイルを書き込みません。 |
 | `android.permission.WAKE_LOCK` | 画面を消して再生している間、CPU を止めないため。 |
 | `android.permission.MODIFY_AUDIO_SETTINGS` | イコライザー（Android 2.3 以上）のため。 |
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | Android 6.0 以上の「quiet mode」で、着信音と通知音を消すため。「マナーモード（通知の鳴動制限）へのアクセス」の許可が要り、システムの設定で許可します。 |
@@ -246,6 +248,8 @@ release の署名は、`~/.gradle/gradle.properties` か環境変数の `MATAOTO
 報告に入るのは、アプリの版・Android の版・機種名だけです。
 GitHub のアカウントが無い方は、<https://drawerdev.github.io/r/> のフォームから送れます。
 
+セキュリティの問題は、公開の issue に書かず、[SECURITY.md](.github/SECURITY.md) の方法で知らせてください。
+
 ### ライセンス
 
 GPL-3.0-or-later。[LICENSE](LICENSE) と [NOTICE](NOTICE) を見てください。
@@ -263,4 +267,4 @@ GPL-3.0-or-later。[LICENSE](LICENSE) と [NOTICE](NOTICE) を見てください
 
 ### 応援
 
-気に入ったら、OFUSE や GitHub Sponsors で drawerdev を応援できます。案内は <https://drawerdev.github.io/> にあります。
+気に入ったら、[OFUSE](https://ofuse.me/drawerdev) で drawerdev を応援できます（任意。アプリの機能は変わりません）。
