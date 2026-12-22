@@ -192,7 +192,7 @@ public final class GlowBackgroundView extends View {
 
         scrimPaint.setShader(new LinearGradient(
                 0f, 0f, 0f, h,
-                new int[]{0x82001010, 0xB2000808, 0xDD000000},
+                new int[]{0x82100007, 0xB2080004, 0xDD000000},
                 new float[]{0f, 0.5f, 1f},
                 Shader.TileMode.CLAMP));
     }

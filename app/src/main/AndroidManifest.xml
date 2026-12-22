@@ -23,6 +23,11 @@
         android:label="@string/app_name"
         android:theme="@android:style/Theme.NoTitleBar">
 
+        <!-- Below targetSdk 26 the system letterboxes screens taller than 1.86:1 without this. -->
+        <meta-data
+            android:name="android.max_aspect"
+            android:value="5.0" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard"

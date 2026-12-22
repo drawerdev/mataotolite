@@ -47,6 +47,7 @@ public final class PlayerScreenView extends FrameLayout {
     private final LinearLayout controlsCol;
 
     private final TextView nowPlayingLabel;
+    private final MetroTileView.PressFrame clockBtn;
     private final TextView sleepStatusView;
     private final MetroTileView.IconView eqBtnIcon;
     private final MetroTileView.PressFrame eqBtnFrame;
@@ -65,6 +66,15 @@ public final class PlayerScreenView extends FrameLayout {
     private final MetroTileView.IconView nextIcon;
     private final MetroTileView.IconView repeatIcon;
 
+    private final LinearLayout transport;
+    private final LinearLayout transportExtra;
+    private final View transportSpacer;
+    private final TransportSlot shuffleSlot;
+    private final TransportSlot prevSlot;
+    private final TransportSlot playSlot;
+    private final TransportSlot nextSlot;
+    private final TransportSlot repeatSlot;
+
     private int lastW = 0;
     private int lastH = 0;
     private int currentBodyOrientation = LinearLayout.VERTICAL;
@@ -82,7 +92,7 @@ public final class PlayerScreenView extends FrameLayout {
 
         // Uppercase artist watermark typography in accent @ 12% alpha
         watermarkView = new MetroTileView.PanoramaTitleView(
-                context, t, "", t.isCompact ? 58f : 80f, 0, Theme.withAlpha(appState.accentColor, 31));
+                context, t, "", t.isCompact ? 58f : 80f, 0, Theme.withAlpha(appState.accentTextColor, 31));
         watermarkView.setLeftPaddingPx(-t.dp(16f));
         FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -109,7 +119,25 @@ public final class PlayerScreenView extends FrameLayout {
                 if (callbacks != null) callbacks.onBack();
             }
         });
-        topBar.addView(backBtn, new FrameLayout.LayoutParams(btnSz, btnSz, Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        LinearLayout leftActions = new LinearLayout(context);
+        leftActions.setOrientation(LinearLayout.HORIZONTAL);
+        leftActions.setGravity(Gravity.CENTER_VERTICAL);
+        leftActions.addView(backBtn, new LinearLayout.LayoutParams(btnSz, btnSz));
+
+        clockBtn = new MetroTileView.PressFrame(context);
+        clockBtn.addView(new MetroTileView.IconView(context, MetroTileView.IconView.CLOCK, Theme.TEXT_PRIMARY),
+                new FrameLayout.LayoutParams(topIconSz, topIconSz, Gravity.CENTER));
+        clockBtn.setContentDescription(appState.strings.deskClock);
+        clockBtn.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (callbacks != null) callbacks.onOpenDeskClock();
+            }
+        });
+        leftActions.addView(clockBtn, new LinearLayout.LayoutParams(btnSz, btnSz));
+
+        topBar.addView(leftActions, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL));
 
         LinearLayout centerHdr = new LinearLayout(context);
         centerHdr.setOrientation(LinearLayout.VERTICAL);
@@ -119,7 +147,7 @@ public final class PlayerScreenView extends FrameLayout {
         nowPlayingLabel.setText("NOW PLAYING");
         nowPlayingLabel.setTypeface(t.boldFont);
         nowPlayingLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        nowPlayingLabel.setTextColor(appState.accentColor);
+        nowPlayingLabel.setTextColor(appState.accentTextColor);
         nowPlayingLabel.setSingleLine(true);
         centerHdr.addView(nowPlayingLabel);
 
@@ -239,7 +267,7 @@ public final class PlayerScreenView extends FrameLayout {
         controlsCol.addView(timeRow);
 
         // Transport row: Shuffle / Prev / Play-Pause / Next / Repeat
-        LinearLayout transport = new LinearLayout(context);
+        transport = new LinearLayout(context);
         transport.setOrientation(LinearLayout.HORIZONTAL);
         transport.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams trLp = new LinearLayout.LayoutParams(
@@ -254,7 +282,7 @@ public final class PlayerScreenView extends FrameLayout {
         int playIconSz = t.dp(t.isCompact ? 26f : 32f);
 
         shuffleIcon = new MetroTileView.IconView(context, MetroTileView.IconView.SHUFFLE, 0x66FFFFFF);
-        addTransportBtn(transport, shuffleIcon, secSz, secIconSz, null, new OnClickListener() {
+        shuffleSlot = addTransportBtn(transport, shuffleIcon, secSz, secIconSz, null, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.toggleShuffle();
@@ -262,7 +290,7 @@ public final class PlayerScreenView extends FrameLayout {
         });
 
         prevIcon = new MetroTileView.IconView(context, MetroTileView.IconView.PREV, Theme.TEXT_PRIMARY);
-        addTransportBtn(transport, prevIcon, skipSz, skipIconSz, null, new OnClickListener() {
+        prevSlot = addTransportBtn(transport, prevIcon, skipSz, skipIconSz, null, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.skipToPrevious();
@@ -270,8 +298,8 @@ public final class PlayerScreenView extends FrameLayout {
         });
 
         playCircleBg = MetroTileView.createOvalDrawable(appState.accentColor);
-        playPauseIcon = new MetroTileView.IconView(context, MetroTileView.IconView.PLAY, Color.BLACK);
-        addTransportBtn(transport, playPauseIcon, playSz, playIconSz, playCircleBg, new OnClickListener() {
+        playPauseIcon = new MetroTileView.IconView(context, MetroTileView.IconView.PLAY, appState.onAccentColor);
+        playSlot = addTransportBtn(transport, playPauseIcon, playSz, playIconSz, playCircleBg, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.togglePlayPause();
@@ -279,7 +307,7 @@ public final class PlayerScreenView extends FrameLayout {
         });
 
         nextIcon = new MetroTileView.IconView(context, MetroTileView.IconView.NEXT, Theme.TEXT_PRIMARY);
-        addTransportBtn(transport, nextIcon, skipSz, skipIconSz, null, new OnClickListener() {
+        nextSlot = addTransportBtn(transport, nextIcon, skipSz, skipIconSz, null, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.skipToNext();
@@ -287,7 +315,7 @@ public final class PlayerScreenView extends FrameLayout {
         });
 
         repeatIcon = new MetroTileView.IconView(context, MetroTileView.IconView.REPEAT_OFF, 0x66FFFFFF);
-        addTransportBtn(transport, repeatIcon, secSz, secIconSz, null, new OnClickListener() {
+        repeatSlot = addTransportBtn(transport, repeatIcon, secSz, secIconSz, null, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.toggleRepeatMode();
@@ -295,6 +323,16 @@ public final class PlayerScreenView extends FrameLayout {
         });
 
         controlsCol.addView(transport, trLp);
+
+        // Second row, used only when the column is too narrow for five buttons
+        transportExtra = new LinearLayout(context);
+        transportExtra.setOrientation(LinearLayout.HORIZONTAL);
+        transportExtra.setGravity(Gravity.CENTER_VERTICAL);
+        transportExtra.setVisibility(GONE);
+        transportSpacer = new View(context);
+        transportExtra.addView(transportSpacer, new LinearLayout.LayoutParams(0, 0, 1f));
+        controlsCol.addView(transportExtra, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         bodyContainer.addView(discHost, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         bodyContainer.addView(controlsCol, new LinearLayout.LayoutParams(
@@ -308,7 +346,15 @@ public final class PlayerScreenView extends FrameLayout {
         refresh();
     }
 
-    private void addTransportBtn(
+    private static final class TransportSlot {
+        FrameLayout cell;
+        MetroTileView.PressFrame btn;
+        MetroTileView.IconView icon;
+        int size;
+        int iconSize;
+    }
+
+    private TransportSlot addTransportBtn(
             LinearLayout row,
             MetroTileView.IconView icon,
             int touchSizePx,
@@ -325,6 +371,85 @@ public final class PlayerScreenView extends FrameLayout {
         btn.setOnClickListener(listener);
         cell.addView(btn, new FrameLayout.LayoutParams(touchSizePx, touchSizePx, Gravity.CENTER));
         row.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TransportSlot slot = new TransportSlot();
+        slot.cell = cell;
+        slot.btn = btn;
+        slot.icon = icon;
+        slot.size = touchSizePx;
+        slot.iconSize = iconSizePx;
+        return slot;
+    }
+
+    private void layoutTransport(int rowW, int bodyH) {
+        int sec = shuffleSlot.size;
+        int skip = prevSlot.size;
+        int play = playSlot.size;
+        int sum = 2 * sec + 2 * skip + play;
+
+        if (rowW >= 5 * play) {
+            setTransportRows(false);
+            sizeSlot(shuffleSlot, 1f, sec);
+            sizeSlot(prevSlot, 1f, skip);
+            sizeSlot(playSlot, 1f, play);
+            sizeSlot(nextSlot, 1f, skip);
+            sizeSlot(repeatSlot, 1f, sec);
+        } else if (rowW >= 0.9f * sum || bodyH < appState.theme.dp(210f)) {
+            // A short screen has no room for a second row, so shrink in proportion
+            setTransportRows(false);
+            sizeSlot(shuffleSlot, sec, Math.min(sec, rowW * sec / sum));
+            sizeSlot(prevSlot, skip, Math.min(skip, rowW * skip / sum));
+            sizeSlot(playSlot, play, Math.min(play, rowW * play / sum));
+            sizeSlot(nextSlot, skip, Math.min(skip, rowW * skip / sum));
+            sizeSlot(repeatSlot, sec, Math.min(sec, rowW * sec / sum));
+        } else {
+            int minPlay = appState.theme.dp(48f);
+            int playW = Math.min(play, rowW - 2 * skip);
+            if (playW < minPlay) playW = Math.min(play, Math.round(rowW * 0.42f));
+            int sideW = (rowW - playW) / 2;
+
+            setTransportRows(true);
+            sizeSlot(prevSlot, sideW, Math.min(skip, sideW));
+            sizeSlot(playSlot, playW, playW);
+            sizeSlot(nextSlot, sideW, Math.min(skip, sideW));
+            // Same weights as the first row keep these right under prev and next
+            sizeSlot(shuffleSlot, sideW, Math.min(sec, sideW));
+            sizeSlot(repeatSlot, sideW, Math.min(sec, sideW));
+            LinearLayout.LayoutParams spLp = (LinearLayout.LayoutParams) transportSpacer.getLayoutParams();
+            spLp.weight = playW;
+            transportSpacer.setLayoutParams(spLp);
+        }
+    }
+
+    private void setTransportRows(boolean twoRows) {
+        // Reparent only on a change, this runs during measure
+        if (twoRows == (shuffleSlot.cell.getParent() == transportExtra)) return;
+        LinearLayout from = twoRows ? transport : transportExtra;
+        from.removeView(shuffleSlot.cell);
+        from.removeView(repeatSlot.cell);
+        LinearLayout to = twoRows ? transportExtra : transport;
+        to.addView(shuffleSlot.cell, 0);
+        to.addView(repeatSlot.cell);
+        transportExtra.setVisibility(twoRows ? VISIBLE : GONE);
+    }
+
+    private void sizeSlot(TransportSlot slot, float weight, int btnW) {
+        LinearLayout.LayoutParams cellLp = (LinearLayout.LayoutParams) slot.cell.getLayoutParams();
+        cellLp.weight = weight;
+        slot.cell.setLayoutParams(cellLp);
+
+        // Play stays round; the others keep their height as touch area
+        boolean isPlay = slot == playSlot;
+        FrameLayout.LayoutParams btnLp = (FrameLayout.LayoutParams) slot.btn.getLayoutParams();
+        btnLp.width = btnW;
+        btnLp.height = isPlay ? btnW : slot.size;
+        slot.btn.setLayoutParams(btnLp);
+
+        int iconSz = isPlay ? slot.iconSize * btnW / slot.size : Math.min(slot.iconSize, btnW);
+        FrameLayout.LayoutParams iconLp = (FrameLayout.LayoutParams) slot.icon.getLayoutParams();
+        iconLp.width = iconSz;
+        iconLp.height = iconSz;
+        slot.icon.setLayoutParams(iconLp);
     }
 
     @Override
@@ -364,6 +489,7 @@ public final class PlayerScreenView extends FrameLayout {
         LinearLayout.LayoutParams ctrlLp = (LinearLayout.LayoutParams) controlsCol.getLayoutParams();
 
         int discSz;
+        int rowW = availW;
         if (sideBySide) {
             int halfW = Math.round(availW * 0.46f);
             int maxH = Math.max(t.dp(96f), h - headerApprox - t.dp(16f));
@@ -380,6 +506,7 @@ public final class PlayerScreenView extends FrameLayout {
             ctrlLp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             ctrlLp.weight = 1f;
             ctrlLp.leftMargin = t.dp(12f);
+            rowW = availW - halfW - t.dp(12f);
         } else {
             discSz = clamp(Math.round(Math.min(availW, availH) * 0.84f), t.dp(96f), t.dp(260f));
 
@@ -396,6 +523,7 @@ public final class PlayerScreenView extends FrameLayout {
             ctrlLp.leftMargin = 0;
         }
         discView.setPreferredArtPx(Math.min(512, discSz));
+        layoutTransport(rowW, h - headerApprox - t.dp(14f));
     }
 
     private static int clamp(int val, int min, int max) {
@@ -407,8 +535,9 @@ public final class PlayerScreenView extends FrameLayout {
         Song song = appState.getCurrentSong();
         boolean playing = appState.isPlaying();
 
-        watermarkView.setTextColor(Theme.withAlpha(appState.accentColor, 31));
-        nowPlayingLabel.setTextColor(appState.accentColor);
+        watermarkView.setTextColor(Theme.withAlpha(appState.accentTextColor, 31));
+        nowPlayingLabel.setTextColor(appState.accentTextColor);
+        clockBtn.setContentDescription(s.deskClock);
         playCircleBg.setColor(appState.accentColor);
 
         if (song != null) {
@@ -428,23 +557,23 @@ public final class PlayerScreenView extends FrameLayout {
         }
 
         playPauseIcon.setIcon(playing ? MetroTileView.IconView.PAUSE : MetroTileView.IconView.PLAY);
-        playPauseIcon.setIconColor(Color.BLACK);
+        playPauseIcon.setIconColor(appState.onAccentColor);
 
-        shuffleIcon.setIconColor(appState.isShuffleEnabled() ? appState.accentColor : 0x66FFFFFF);
+        shuffleIcon.setIconColor(appState.isShuffleEnabled() ? appState.accentTextColor : 0x66FFFFFF);
 
         int rep = appState.getRepeatMode();
         if (rep == PlaybackService.REPEAT_ONE) {
             repeatIcon.setIcon(MetroTileView.IconView.REPEAT_ONE);
-            repeatIcon.setIconColor(appState.accentColor);
+            repeatIcon.setIconColor(appState.accentTextColor);
         } else if (rep == PlaybackService.REPEAT_ALL) {
             repeatIcon.setIcon(MetroTileView.IconView.REPEAT_ALL);
-            repeatIcon.setIconColor(appState.accentColor);
+            repeatIcon.setIconColor(appState.accentTextColor);
         } else {
             repeatIcon.setIcon(MetroTileView.IconView.REPEAT_OFF);
             repeatIcon.setIconColor(0x66FFFFFF);
         }
 
-        eqBtnIcon.setIconColor(appState.eqEnabled ? appState.accentColor : Theme.TEXT_PRIMARY);
+        eqBtnIcon.setIconColor(appState.eqEnabled ? appState.accentTextColor : Theme.TEXT_PRIMARY);
         seekBar.setAccentColor(appState.accentColor);
         updateSleepBadge();
         updateProgress();
@@ -455,13 +584,13 @@ public final class PlayerScreenView extends FrameLayout {
         long endAt = appState.getSleepEndAt();
         boolean eot = appState.isSleepAtEndOfTrack();
         if (eot) {
-            sleepIcon.setIconColor(appState.accentColor);
+            sleepIcon.setIconColor(appState.accentTextColor);
             sleepStatusView.setTextColor(0x99FFFFFF);
             sleepStatusView.setText(s.sleepEndOfTrack);
             sleepStatusView.setVisibility(VISIBLE);
         } else if (endAt > System.currentTimeMillis()) {
             long min = Math.max(1L, (endAt - System.currentTimeMillis() + 59999L) / 60000L);
-            sleepIcon.setIconColor(appState.accentColor);
+            sleepIcon.setIconColor(appState.accentTextColor);
             sleepStatusView.setTextColor(0x99FFFFFF);
             sleepStatusView.setText(min + " " + s.minutes);
             sleepStatusView.setVisibility(VISIBLE);

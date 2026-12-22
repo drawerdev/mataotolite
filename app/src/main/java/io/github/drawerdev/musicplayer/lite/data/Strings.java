@@ -32,6 +32,13 @@ public final class Strings {
     public final String artistGridDesc;
     public final String discRotation;
     public final String discRotationDesc;
+    public final String discRotationUnsupportedDesc;
+    public final String miniDiscSize;
+    public final String miniDiscSizeDesc;
+    public final String miniDiscSmall;
+    public final String miniDiscStandard;
+    public final String miniDiscLarge;
+    public final String miniDiscExtraLarge;
     // equalizer
     public final String enableEqualizer;
     public final String preset;
@@ -123,6 +130,12 @@ public final class Strings {
     public final String demoModeBanner;
     public final String demoTrackNotPlayable;
     public final String deskClock;
+    public final String play;
+    public final String pause;
+    public final String nextTrack;
+    public final String previousTrack;
+    public final String openNowPlaying;
+    public final String nightMode;
     public final String playlists;
     // settings headings
     public final String display;
@@ -199,7 +212,14 @@ public final class Strings {
             artistGrid = "アーティストの表示";
             artistGridDesc = "1行に並べるタイルの数";
             discRotation = "CD を回す";
-            discRotationDesc = "再生中、アルバムアートの CD を回します。古い端末では少し重くなります。再生中は CD の縁がアクセント色になります";
+            discRotationDesc = "再生中、再生画面と卓上画面の CD を回します。画面の更新に合わせて毎コマ描くので、電池を多めに使います。Android 4.1 以上で GPU が使える端末だけで回り、ほかの端末では止めたままです。再生中は CD の縁がアクセント色になります";
+            discRotationUnsupportedDesc = "この端末では CD を止めたままにします（なめらかに回せるのは Android 4.1 以上です）。再生中は CD の縁がアクセント色になります";
+            miniDiscSize = "ミニプレーヤーの CD の大きさ";
+            miniDiscSizeDesc = "画面の下のミニプレーヤーに出る CD の大きさです。小さい画面では、曲名とボタンが入る大きさまでにします";
+            miniDiscSmall = "小";
+            miniDiscStandard = "標準";
+            miniDiscLarge = "大";
+            miniDiscExtraLarge = "特大";
             enableEqualizer = "イコライザーを有効にする";
             preset = "プリセット";
             bands = "バンド";
@@ -273,7 +293,7 @@ public final class Strings {
             outputUsb = "USB";
             outputOther = "その他";
             showDeviceInfo = "start に機種名を表示";
-            showDeviceInfoDesc = "時計の下に端末の型番と Android のバージョンを出します";
+            showDeviceInfoDesc = "ホーム画面として使うとき、時計の下に端末の型番と Android のバージョンを出します。時計が無いときは出ません";
             noMusicFound = "音楽ファイルが見つかりません";
             noMusicHint = "端末の Music フォルダに MP3・FLAC・M4A などの曲を入れて「再読み込み」を押してください";
             sdCardUnavailable = "SD カードが使えません";
@@ -284,6 +304,12 @@ public final class Strings {
             demoModeBanner = "デモ表示中 — 曲を入れると実際に再生できます";
             demoTrackNotPlayable = "デモ表示の曲です（曲を入れると再生できます）";
             deskClock = "時計";
+            play = "再生";
+            pause = "一時停止";
+            nextTrack = "次の曲";
+            previousTrack = "前の曲";
+            openNowPlaying = "再生画面を開く";
+            nightMode = "夜の表示";
             playlists = "プレイリスト";
             display = "表示";
             about = "このアプリについて";
@@ -353,7 +379,14 @@ public final class Strings {
             artistGrid = "artist grid";
             artistGridDesc = "tiles per row";
             discRotation = "spinning disc";
-            discRotationDesc = "spin the album art disc while playing. a little heavier on older phones. the accent ring around the disc shows that music is playing either way";
+            discRotationDesc = "spin the disc on now playing and the desk clock. it is redrawn on every screen refresh, so it uses more battery. it spins only on Android 4.1 or later with GPU drawing, and stays still on other phones. the accent ring around the disc shows that music is playing either way";
+            discRotationUnsupportedDesc = "the disc stays still on this phone (smooth spinning needs Android 4.1 or later). the accent ring around the disc shows that music is playing";
+            miniDiscSize = "mini player disc size";
+            miniDiscSizeDesc = "size of the disc in the bar at the bottom. on small screens it stops growing where the title and buttons still fit";
+            miniDiscSmall = "small";
+            miniDiscStandard = "standard";
+            miniDiscLarge = "large";
+            miniDiscExtraLarge = "extra large";
             enableEqualizer = "enable equalizer";
             preset = "preset";
             bands = "bands";
@@ -427,7 +460,7 @@ public final class Strings {
             outputUsb = "USB";
             outputOther = "other";
             showDeviceInfo = "device name on start";
-            showDeviceInfoDesc = "show phone model and Android version under the clock";
+            showDeviceInfoDesc = "when this app is the home screen, show phone model and Android version under the clock. without the clock, nothing is shown";
             noMusicFound = "no music files found";
             noMusicHint = "copy MP3, FLAC or M4A files into the phone's Music folder, then tap reload";
             sdCardUnavailable = "sd card not available";
@@ -438,6 +471,12 @@ public final class Strings {
             demoModeBanner = "demo preview — add audio files to play real music";
             demoTrackNotPlayable = "demo track (add audio files to play)";
             deskClock = "clock";
+            play = "play";
+            pause = "pause";
+            nextTrack = "next track";
+            previousTrack = "previous track";
+            openNowPlaying = "open now playing";
+            nightMode = "night view";
             playlists = "playlists";
             display = "display";
             about = "about";

@@ -73,7 +73,7 @@ public final class TracksPageView extends LinearLayout {
             public void onClick(View v) {
                 searchVisible = !searchVisible;
                 searchEdit.setVisibility(searchVisible ? VISIBLE : GONE);
-                searchToggleBtn.setTextColor(searchVisible ? appState.accentColor : 0xD9FFFFFF);
+                searchToggleBtn.setTextColor(searchVisible ? appState.accentTextColor : 0xD9FFFFFF);
                 if (!searchVisible) {
                     searchEdit.setText("");
                     appState.setSearchQuery("");
@@ -117,7 +117,7 @@ public final class TracksPageView extends LinearLayout {
         searchEdit.setHint(s.searchSongs);
         searchEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         searchBg = new GradientDrawable();
-        searchBg.setColor(0xFF1A2222);
+        searchBg.setColor(Theme.BAR_BG);
         searchBg.setStroke(Math.max(1, t.dp(1f)), appState.accentColor);
         searchEdit.setBackgroundDrawable(searchBg);
         int ep = t.dp(8f);
@@ -192,11 +192,12 @@ public final class TracksPageView extends LinearLayout {
     }
 
     public void rebuild() {
+        listView.setPadding(0, 0, 0, appState.theme.miniPlayerClearancePx);
         Strings s = appState.strings;
         titleView.setAccentColor(appState.accentColor);
         searchBg.setStroke(Math.max(1, appState.theme.dp(1f)), appState.accentColor);
         searchToggleBtn.setText(s.search);
-        searchToggleBtn.setTextColor(searchVisible ? appState.accentColor : 0xD9FFFFFF);
+        searchToggleBtn.setTextColor(searchVisible ? appState.accentTextColor : 0xD9FFFFFF);
         sortCriteriaBtn.setText(("DATE_ADDED".equals(appState.sortCriteria) ? s.sortByDateAdded : s.sortByTitle)
                 // Android 2.x fonts lack U+25BE; U+25BC is there.
                 + (Build.VERSION.SDK_INT >= 19 ? " \u25BE" : " \u25BC"));
@@ -287,10 +288,10 @@ public final class TracksPageView extends LinearLayout {
             boolean isPlayingThis = current != null && current.mediaId.equals(song.mediaId);
 
             vh.title.setText(song.title);
-            vh.title.setTextColor(isPlayingThis ? appState.accentColor : Theme.TEXT_PRIMARY);
+            vh.title.setTextColor(isPlayingThis ? appState.accentTextColor : Theme.TEXT_PRIMARY);
             vh.title.setTypeface(t.boldFont);
             vh.subtitle.setText(song.artist);
-            vh.subtitle.setTextColor(isPlayingThis ? appState.accentColor : 0x99FFFFFF);
+            vh.subtitle.setTextColor(isPlayingThis ? appState.accentTextColor : 0x99FFFFFF);
             vh.duration.setText(formatDuration(song.durationMs));
             return convertView;
         }

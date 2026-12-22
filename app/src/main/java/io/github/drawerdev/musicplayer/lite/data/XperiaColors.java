@@ -16,6 +16,7 @@ import java.util.Set;
 public final class XperiaColors {
 
     public static final int[] PRESET_COLORS = {
+            0xFFD80073,
             0xFF00BCD4,
             0xFF0ABAB5,
             0xFF81D8D0,

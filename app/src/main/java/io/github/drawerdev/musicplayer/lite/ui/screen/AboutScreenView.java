@@ -101,7 +101,7 @@ public final class AboutScreenView extends LinearLayout {
         body.addView(text(context, t, versionLine, Theme.TEXT_SECONDARY, 13.5f, null));
 
         // 2. by drawerdev
-        TextView by = text(context, t, s.aboutBy, appState.accentColor, 15f, t.regularFont);
+        TextView by = text(context, t, s.aboutBy, appState.accentTextColor, 15f, t.regularFont);
         LayoutParams byLp = wrap();
         byLp.topMargin = t.dp(12f);
         body.addView(by, byLp);
@@ -145,7 +145,7 @@ public final class AboutScreenView extends LinearLayout {
         // 7. License
         addHeader(context, t, body, s.aboutLicenseTitle);
         body.addView(text(context, t, s.aboutLicenseBody, Theme.TEXT_SECONDARY, 13.5f, null));
-        TextView openLicenses = text(context, t, s.aboutLicenseOpen, appState.accentColor, 15f, t.lightFont);
+        TextView openLicenses = text(context, t, s.aboutLicenseOpen, appState.accentTextColor, 15f, t.lightFont);
         MetroTileView.PressFrame licRow = new MetroTileView.PressFrame(context);
         licRow.setPadding(0, t.dp(8f), 0, t.dp(8f));
         licRow.addView(openLicenses);

@@ -21,6 +21,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import io.github.drawerdev.musicplayer.lite.compat.DiscSpinner;
 import io.github.drawerdev.musicplayer.lite.data.Strings;
 import io.github.drawerdev.musicplayer.lite.data.XperiaColors;
 import io.github.drawerdev.musicplayer.lite.device.MusicHome;
@@ -155,6 +156,7 @@ public final class SettingsPageView extends ScrollView {
     }
 
     public void rebuild() {
+        setPadding(0, 0, 0, appState.theme.miniPlayerClearancePx);
         Context ctx = getContext();
         Theme t = appState.theme;
         Strings s = appState.strings;
@@ -227,8 +229,8 @@ public final class SettingsPageView extends ScrollView {
 
         TextView pill = new TextView(ctx);
         pill.setText(checked ? "ON" : "OFF");
-        pill.setBackgroundColor(checked ? appState.accentColor : 0xFF282E2E);
-        pill.setTextColor(checked ? Color.BLACK : Theme.TEXT_SECONDARY);
+        pill.setBackgroundColor(checked ? appState.accentColor : Theme.BUTTON_BG);
+        pill.setTextColor(checked ? appState.onAccentColor : Theme.TEXT_SECONDARY);
         pill.setTypeface(t.boldFont);
         pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         pill.setGravity(Gravity.CENTER);
@@ -368,7 +370,7 @@ public final class SettingsPageView extends ScrollView {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         sleepStatusTv = new TextView(ctx);
-        sleepStatusTv.setTextColor(appState.accentColor);
+        sleepStatusTv.setTextColor(appState.accentTextColor);
         sleepStatusTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         sleepStatusTv.setPadding(0, t.dp(8f), 0, 0);
         sleepStatusTv.setVisibility(View.GONE);
@@ -437,13 +439,13 @@ public final class SettingsPageView extends ScrollView {
 
         if (endOfTrack) {
             sleepStatusTv.setText(s.sleepAtEndOfTrack);
-            sleepStatusTv.setTextColor(appState.accentColor);
+            sleepStatusTv.setTextColor(appState.accentTextColor);
             sleepStatusTv.setVisibility(View.VISIBLE);
             stopSleepTick();
         } else if (timedActive) {
             long sec = (sleepEndAt - now) / 1000L;
             sleepStatusTv.setText(String.format(Locale.US, "%s %d:%02d", s.sleepRemaining, sec / 60L, sec % 60L));
-            sleepStatusTv.setTextColor(appState.accentColor);
+            sleepStatusTv.setTextColor(appState.accentTextColor);
             sleepStatusTv.setVisibility(View.VISIBLE);
             if (attachedToWindow && !sleepTickScheduled) {
                 sleepTickScheduled = true;
@@ -777,7 +779,11 @@ public final class SettingsPageView extends ScrollView {
             }
         });
 
-        addToggleRow(ctx, t, s.discRotation, s.discRotationDesc, appState.discRotationEnabled, new OnClickListener() {
+        addMiniDiscSizePicker(ctx, t, s);
+
+        String rotationDesc = DiscSpinner.isSupportedVersion()
+                ? s.discRotationDesc : s.discRotationUnsupportedDesc;
+        addToggleRow(ctx, t, s.discRotation, rotationDesc, appState.discRotationEnabled, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.setDiscRotationEnabled(!appState.discRotationEnabled);
@@ -820,6 +826,41 @@ public final class SettingsPageView extends ScrollView {
             }
         }));
         bodyCol.addView(langRow);
+    }
+
+    private void addMiniDiscSizePicker(Context ctx, Theme t, Strings s) {
+        LinearLayout col = new LinearLayout(ctx);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(0, t.dp(8f), 0, t.dp(8f));
+
+        TextView lbl = new TextView(ctx);
+        lbl.setText(s.miniDiscSize);
+        lbl.setTextColor(Theme.TEXT_PRIMARY);
+        lbl.setTypeface(t.lightFont);
+        lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        col.addView(lbl);
+        TextView sub = new TextView(ctx);
+        sub.setText(s.miniDiscSizeDesc);
+        sub.setTextColor(Theme.TEXT_SECONDARY);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        col.addView(sub);
+
+        MetroTileView.WrapLayout chips = new MetroTileView.WrapLayout(ctx, t.dp(8f), t.dp(8f));
+        String[] labels = { s.miniDiscSmall, s.miniDiscStandard, s.miniDiscLarge, s.miniDiscExtraLarge };
+        for (int i = 0; i < labels.length; i++) {
+            final int step = i;
+            chips.addView(createChip(ctx, t, labels[i], appState.miniPlayerDiscSize == step, new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    appState.setMiniPlayerDiscSize(step);
+                }
+            }));
+        }
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = t.dp(8f);
+        col.addView(chips, clp);
+        bodyCol.addView(col);
     }
 
     private interface ChoiceAction {

@@ -19,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import io.github.drawerdev.musicplayer.lite.data.Strings;
+import io.github.drawerdev.musicplayer.lite.device.MusicHome;
 import io.github.drawerdev.musicplayer.lite.model.AlbumItem;
 import io.github.drawerdev.musicplayer.lite.model.ArtistItem;
 import io.github.drawerdev.musicplayer.lite.model.PlaylistItem;
@@ -34,7 +35,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Panorama "start" page: live clock + battery, empty/demo banner, Now Playing wide tile,
+ * Panorama "start" page: live clock + battery when this app is the home screen (otherwise the
+ * page title), empty/demo banner, Now Playing wide tile,
  * quick navigation links, editable 3-column pinned grid, and recently added albums.
  */
 public final class StartPageView extends ScrollView {
@@ -53,6 +55,15 @@ public final class StartPageView extends ScrollView {
     private final Callbacks callbacks;
     private final LinearLayout contentCol;
     private StartHeaderView headerView;
+    private MetroTileView.PanoramaTitleView pageTitleView;
+    private boolean showClock = false;
+    private final MetroTileView.ParallaxHeader headerParallax = new MetroTileView.ParallaxHeader() {
+        @Override
+        public void setParallaxOffsetX(float px) {
+            headerView.setParallaxOffsetX(px);
+            pageTitleView.setParallaxOffsetX(px);
+        }
+    };
 
     private TextView clockView;
     private TextView dateView;
@@ -131,7 +142,7 @@ public final class StartPageView extends ScrollView {
     }
 
     public MetroTileView.ParallaxHeader getHeaderView() {
-        return headerView;
+        return headerParallax;
     }
 
     private void buildClockBlock(Context context, Theme t) {
@@ -177,7 +188,7 @@ public final class StartPageView extends ScrollView {
 
         deviceInfoView = new TextView(context);
         deviceInfoView.setTypeface(t.regularFont);
-        deviceInfoView.setTextColor(Theme.withAlpha(appState.accentColor, 216));
+        deviceInfoView.setTextColor(Theme.withAlpha(appState.accentTextColor, 216));
         deviceInfoView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         deviceInfoView.setSingleLine(true);
         deviceInfoView.setEllipsize(TextUtils.TruncateAt.END);
@@ -186,10 +197,17 @@ public final class StartPageView extends ScrollView {
         headerView.addView(metaCol, metaLp);
         contentCol.addView(headerView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        updateClockAndStatus();
+
+        pageTitleView = new MetroTileView.PanoramaTitleView(context, t, "start");
+        pageTitleView.setLeftPaddingPx(t.pageMarginPx);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.bottomMargin = t.dp(12f);
+        contentCol.addView(pageTitleView, tlp);
     }
 
     public void updateClockAndStatus() {
+        if (!showClock) return;
         Date now = new Date();
         boolean is24 = android.text.format.DateFormat.is24HourFormat(getContext());
         clockView.setText(new SimpleDateFormat(is24 ? "HH:mm" : "h:mm", Locale.US).format(now));
@@ -229,7 +247,7 @@ public final class StartPageView extends ScrollView {
 
         if (appState.showDeviceInfo) {
             deviceInfoView.setVisibility(VISIBLE);
-            deviceInfoView.setTextColor(Theme.withAlpha(appState.accentColor, 216));
+            deviceInfoView.setTextColor(Theme.withAlpha(appState.accentTextColor, 216));
             String model = Build.MODEL != null ? Build.MODEL : "";
             deviceInfoView.setText(model + " \u00B7 Android " + Build.VERSION.RELEASE);
         } else {
@@ -238,6 +256,11 @@ public final class StartPageView extends ScrollView {
     }
 
     public void rebuild() {
+        setPadding(0, 0, 0, appState.theme.miniPlayerClearancePx);
+        showClock = MusicHome.isDefaultHome(getContext());
+        headerView.setVisibility(showClock ? VISIBLE : GONE);
+        pageTitleView.setVisibility(showClock ? GONE : VISIBLE);
+        pageTitleView.setAccentColor(appState.accentColor);
         updateClockAndStatus();
         nowPlayingSlot = null;
         nowPlayingPlayIcon = null;
@@ -255,7 +278,7 @@ public final class StartPageView extends ScrollView {
             permBtn.setPadding(p, p, p, p);
             TextView tv = new TextView(ctx);
             tv.setText(s.grantPermission);
-            tv.setTextColor(Color.BLACK);
+            tv.setTextColor(appState.onAccentColor);
             tv.setTypeface(t.boldFont);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             permBtn.addView(tv);
@@ -299,7 +322,7 @@ public final class StartPageView extends ScrollView {
         } else if (appState.isScanning) {
             TextView scanTv = new TextView(ctx);
             scanTv.setText(s.scanning);
-            scanTv.setTextColor(appState.accentColor);
+            scanTv.setTextColor(appState.accentTextColor);
             scanTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             scanTv.setPadding(0, 0, 0, t.dp(10f));
             dynamicSection.addView(scanTv);
@@ -332,7 +355,7 @@ public final class StartPageView extends ScrollView {
             demoBtn.setPadding(t.dp(12f), t.dp(8f), t.dp(12f), t.dp(8f));
             TextView dtv = new TextView(ctx);
             dtv.setText(s.showDemoLibrary);
-            dtv.setTextColor(Color.BLACK);
+            dtv.setTextColor(appState.onAccentColor);
             dtv.setTypeface(t.boldFont);
             dtv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             demoBtn.addView(dtv);
@@ -363,7 +386,7 @@ public final class StartPageView extends ScrollView {
             banner.addView(bt);
 
             MetroTileView.PressLinear exitBtn = MetroTileView.createLinkRow(
-                    ctx, t, "\u00D7 " + s.exitDemoLibrary, appState.accentColor, 13f);
+                    ctx, t, "\u00D7 " + s.exitDemoLibrary, appState.accentTextColor, 13f);
             exitBtn.setPadding(0, t.dp(6f), 0, 0);
             exitBtn.setOnClickListener(new OnClickListener() {
                 @Override
@@ -390,7 +413,7 @@ public final class StartPageView extends ScrollView {
         // 3. Horizontal wrapping quick links
         MetroTileView.WrapLayout linksWrap = new MetroTileView.WrapLayout(ctx, t.dp(14f), t.dp(8f));
         linksWrap.setPadding(0, t.dp(4f), 0, t.dp(8f));
-        addQuickLink(linksWrap, ctx, t, s.shuffleAll, appState.accentColor, new OnClickListener() {
+        addQuickLink(linksWrap, ctx, t, s.shuffleAll, appState.accentTextColor, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.shuffleAll();
@@ -487,9 +510,10 @@ public final class StartPageView extends ScrollView {
         info.setOrientation(LinearLayout.VERTICAL);
         info.setPadding(0, 0, t.dp(8f), 0);
 
+        boolean hasArt = current != null && current.artworkUri != null;
         TextView mainTv = new TextView(ctx);
         mainTv.setText(current != null ? current.title : s.nothingPlaying);
-        mainTv.setTextColor(Theme.TEXT_PRIMARY);
+        mainTv.setTextColor(hasArt ? Theme.TEXT_PRIMARY : appState.onAccentColor);
         mainTv.setTypeface(t.boldFont);
         mainTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
         mainTv.setSingleLine(true);
@@ -499,7 +523,8 @@ public final class StartPageView extends ScrollView {
         if (current != null && current.artist != null && current.artist.length() > 0) {
             TextView subTv = new TextView(ctx);
             subTv.setText(current.artist);
-            subTv.setTextColor(0xCCFFFFFF);
+            subTv.setTextColor(hasArt ? 0xCCFFFFFF
+                    : Theme.withAlpha(appState.onAccentColor, 0xCC));
             subTv.setTypeface(t.regularFont);
             subTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             subTv.setSingleLine(true);
@@ -612,7 +637,7 @@ public final class StartPageView extends ScrollView {
             final String activeKey = editingPinKey;
             LinearLayout bar = new LinearLayout(ctx);
             bar.setOrientation(LinearLayout.HORIZONTAL);
-            bar.setBackgroundColor(0xFF1A2222);
+            bar.setBackgroundColor(Theme.BAR_BG);
             int pad = t.dp(6f);
             bar.setPadding(pad, pad, pad, pad);
 
@@ -704,11 +729,11 @@ public final class StartPageView extends ScrollView {
 
     private void addPinBarBtn(LinearLayout bar, Context ctx, Theme t, String label, boolean accent, OnClickListener listener) {
         MetroTileView.PressFrame btn = new MetroTileView.PressFrame(ctx);
-        btn.setBackgroundColor(accent ? appState.accentColor : 0xFF283232);
+        btn.setBackgroundColor(accent ? appState.accentColor : Theme.BAR_BUTTON_BG);
         btn.setPadding(t.dp(6f), t.dp(6f), t.dp(6f), t.dp(6f));
         TextView tv = new TextView(ctx);
         tv.setText(label);
-        tv.setTextColor(accent ? Color.BLACK : Theme.TEXT_PRIMARY);
+        tv.setTextColor(accent ? appState.onAccentColor : Theme.TEXT_PRIMARY);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         tv.setTypeface(t.boldFont);
         tv.setGravity(Gravity.CENTER);
@@ -807,7 +832,7 @@ public final class StartPageView extends ScrollView {
             letter.setText(MetroTileView.firstUpperLetter(title, ""));
             letter.setTypeface(t.lightFont);
             letter.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32f);
-            letter.setTextColor(Theme.TEXT_PRIMARY);
+            letter.setTextColor(Theme.onAccent(accentColor));
             letter.setGravity(Gravity.CENTER);
             artFrame.addView(letter, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

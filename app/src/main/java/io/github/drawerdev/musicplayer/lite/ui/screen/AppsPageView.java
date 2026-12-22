@@ -77,7 +77,7 @@ public final class AppsPageView extends LinearLayout {
         hiddenCountView = new TextView(context);
         hiddenCountView.setTypeface(t.lightFont);
         hiddenCountView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
-        hiddenCountView.setTextColor(Theme.TEXT_PRIMARY);
+        hiddenCountView.setTextColor(appState.onAccentColor);
         hiddenCountView.setGravity(Gravity.CENTER);
         hiddenCountView.setBackgroundColor(appState.accentColor);
         hiddenAppsFooterBtn.addView(hiddenCountView, new LayoutParams(boxPx, boxPx));
@@ -146,6 +146,7 @@ public final class AppsPageView extends LinearLayout {
     }
 
     public void rebuild() {
+        listView.setPadding(0, 0, 0, appState.theme.miniPlayerClearancePx);
         Strings s = appState.strings;
         titleView.setAccentColor(appState.accentColor);
         visibleApps = appState.getVisibleApps();
@@ -154,6 +155,7 @@ public final class AppsPageView extends LinearLayout {
             hiddenAppsFooterBtn.setVisibility(VISIBLE);
             hiddenCountView.setText(String.valueOf(hiddenCount));
             hiddenCountView.setBackgroundColor(appState.accentColor);
+            hiddenCountView.setTextColor(appState.onAccentColor);
             hiddenLabelView.setText(s.hiddenAppsFolder);
         } else {
             hiddenAppsFooterBtn.setVisibility(GONE);

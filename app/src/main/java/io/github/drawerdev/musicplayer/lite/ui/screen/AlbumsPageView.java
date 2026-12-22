@@ -86,6 +86,7 @@ public final class AlbumsPageView extends LinearLayout {
     }
 
     public void rebuild() {
+        listView.setPadding(0, 0, 0, appState.theme.miniPlayerClearancePx);
         Strings s = appState.strings;
         titleView.setAccentColor(appState.accentColor);
         if (appState.albums.isEmpty()) {
@@ -202,7 +203,7 @@ public final class AlbumsPageView extends LinearLayout {
             letter.setText(MetroTileView.firstUpperLetter(album.title, ""));
             letter.setTypeface(t.lightFont);
             letter.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48f);
-            letter.setTextColor(0xCCFFFFFF);
+            letter.setTextColor(Theme.withAlpha(appState.onAccentColor, 0xCC));
             letter.setGravity(Gravity.CENTER);
             tile.addView(letter, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -227,14 +228,18 @@ public final class AlbumsPageView extends LinearLayout {
             int pad = t.dp(8f);
             labels.setPadding(pad, pad, pad, pad);
 
+            boolean hasArt = album.artworkUri != null;
+            // A dark shadow only helps light text.
+            boolean shadow = hasArt || appState.onAccentColor == Theme.TEXT_PRIMARY;
+
             TextView titleTv = new TextView(ctx);
             titleTv.setText(album.title);
             titleTv.setTypeface(t.boldFont);
             titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-            titleTv.setTextColor(Theme.TEXT_PRIMARY);
+            titleTv.setTextColor(hasArt ? Theme.TEXT_PRIMARY : appState.onAccentColor);
             titleTv.setSingleLine(true);
             titleTv.setEllipsize(TextUtils.TruncateAt.END);
-            MetroTileView.applyTileShadow(titleTv);
+            if (shadow) MetroTileView.applyTileShadow(titleTv);
             labels.addView(titleTv);
 
             if (album.artist != null && album.artist.length() > 0) {
@@ -242,10 +247,11 @@ public final class AlbumsPageView extends LinearLayout {
                 subTv.setText(album.artist);
                 subTv.setTypeface(t.regularFont);
                 subTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-                subTv.setTextColor(0xBFFFFFFF);
+                subTv.setTextColor(hasArt ? 0xBFFFFFFF
+                        : Theme.withAlpha(appState.onAccentColor, 0xBF));
                 subTv.setSingleLine(true);
                 subTv.setEllipsize(TextUtils.TruncateAt.END);
-                MetroTileView.applyTileShadow(subTv);
+                if (shadow) MetroTileView.applyTileShadow(subTv);
                 labels.addView(subTv);
             }
 

@@ -185,7 +185,7 @@ public final class MetroDialogs {
             row.setPadding(theme.dp(4f), padV, theme.dp(4f), padV);
             TextView tv = new TextView(context);
             tv.setText(item.label);
-            tv.setTextColor(item.accent ? theme.accentColor : Theme.TEXT_PRIMARY);
+            tv.setTextColor(item.accent ? theme.accentTextColor : Theme.TEXT_PRIMARY);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
             tv.setTypeface(theme.lightFont);
             row.addView(tv, new LinearLayout.LayoutParams(
@@ -200,7 +200,7 @@ public final class MetroDialogs {
             listCol.addView(row);
         }
 
-        View cancelBtn = makeButton(context, theme, cancelLabel, 0xFF282E2E, Theme.TEXT_PRIMARY, new View.OnClickListener() {
+        View cancelBtn = makeButton(context, theme, cancelLabel, Theme.BUTTON_BG, Theme.TEXT_PRIMARY, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (holder[0] != null) holder[0].dismiss();
@@ -264,7 +264,7 @@ public final class MetroDialogs {
         }
         input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         GradientDrawable editBg = new GradientDrawable();
-        editBg.setColor(0xFF232A2A);
+        editBg.setColor(Theme.FIELD_BG);
         editBg.setStroke(Math.max(1, theme.dp(1f)), theme.accentColor);
         input.setBackgroundDrawable(editBg);
         int ep = theme.dp(10f);
@@ -279,7 +279,7 @@ public final class MetroDialogs {
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         final Dialog[] holder = new Dialog[1];
 
-        View cancelBtn = makeButton(context, theme, strings.cancel, 0xFF282E2E, Theme.TEXT_PRIMARY, new View.OnClickListener() {
+        View cancelBtn = makeButton(context, theme, strings.cancel, Theme.BUTTON_BG, Theme.TEXT_PRIMARY, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (holder[0] != null) holder[0].dismiss();
@@ -289,7 +289,7 @@ public final class MetroDialogs {
         blp1.rightMargin = theme.dp(8f);
         btnRow.addView(cancelBtn, blp1);
 
-        View okBtn = makeButton(context, theme, confirmLabel, theme.accentColor, Color.BLACK, new View.OnClickListener() {
+        View okBtn = makeButton(context, theme, confirmLabel, theme.accentColor, theme.onAccentColor, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 String txt = input.getText() != null ? input.getText().toString().trim() : "";
@@ -336,7 +336,7 @@ public final class MetroDialogs {
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         final Dialog[] holder = new Dialog[1];
 
-        View cancelBtn = makeButton(context, theme, strings.cancel, 0xFF282E2E, Theme.TEXT_PRIMARY, new View.OnClickListener() {
+        View cancelBtn = makeButton(context, theme, strings.cancel, Theme.BUTTON_BG, Theme.TEXT_PRIMARY, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (holder[0] != null) holder[0].dismiss();
@@ -346,7 +346,7 @@ public final class MetroDialogs {
         blp1.rightMargin = theme.dp(8f);
         btnRow.addView(cancelBtn, blp1);
 
-        View okBtn = makeButton(context, theme, confirmLabel, theme.accentColor, Color.BLACK, new View.OnClickListener() {
+        View okBtn = makeButton(context, theme, confirmLabel, theme.accentColor, theme.onAccentColor, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (holder[0] != null) holder[0].dismiss();

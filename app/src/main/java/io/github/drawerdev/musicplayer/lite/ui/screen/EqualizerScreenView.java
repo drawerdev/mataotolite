@@ -218,8 +218,8 @@ public final class EqualizerScreenView extends LinearLayout {
         Strings s = appState.strings;
         boolean on = appState.eqEnabled;
         enableToggleText.setText(on ? "ON" : "OFF");
-        enableToggleText.setBackgroundColor(on ? appState.accentColor : 0xFF282E2E);
-        enableToggleText.setTextColor(on ? Color.BLACK : Theme.TEXT_SECONDARY);
+        enableToggleText.setBackgroundColor(on ? appState.accentColor : Theme.BUTTON_BG);
+        enableToggleText.setTextColor(on ? appState.onAccentColor : Theme.TEXT_SECONDARY);
 
         // Build 3-per-row preset chips
         presetWrap.removeAllViews();
@@ -246,7 +246,7 @@ public final class EqualizerScreenView extends LinearLayout {
                     chip.setPadding(t.dp(6f), t.dp(7f), t.dp(6f), t.dp(7f));
                     TextView tv = new TextView(ctx);
                     tv.setText(label);
-                    tv.setTextColor(selected ? Color.BLACK : Theme.TEXT_PRIMARY);
+                    tv.setTextColor(selected ? appState.onAccentColor : Theme.TEXT_PRIMARY);
                     tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
                     tv.setSingleLine(true);
                     tv.setEllipsize(TextUtils.TruncateAt.END);

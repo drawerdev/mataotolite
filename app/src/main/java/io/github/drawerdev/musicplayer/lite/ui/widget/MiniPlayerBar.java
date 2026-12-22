@@ -2,25 +2,33 @@ package io.github.drawerdev.musicplayer.lite.ui.widget;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.Paint;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.Scroller;
 import android.widget.TextView;
+import io.github.drawerdev.musicplayer.lite.R;
+import io.github.drawerdev.musicplayer.lite.compat.Api21PlayerActions;
+import io.github.drawerdev.musicplayer.lite.data.Strings;
 import io.github.drawerdev.musicplayer.lite.model.Song;
 import io.github.drawerdev.musicplayer.lite.ui.AppState;
 import io.github.drawerdev.musicplayer.lite.ui.Theme;
 
 /**
- * Floating bottom capsule mini-player matching MoriginalApp's GlobalPlayerControlsFab.
+ * Full-width bottom bar with a disc peeking out above it. Tap the bar to open now playing,
+ * fling it sideways for the previous or next track.
  */
-public final class MiniPlayerBar extends FrameLayout {
+public final class MiniPlayerBar extends ViewGroup {
 
     public interface Callbacks {
         void onOpenPlayer();
@@ -29,141 +37,87 @@ public final class MiniPlayerBar extends FrameLayout {
     private final AppState appState;
     private final Callbacks callbacks;
 
-    private final CapsuleLayout capsuleView;
-    private final GradientDrawable capsuleBg;
-    private final int strokeWidthPx;
+    private final View bandView;
+    private final ProgressLine progressLine;
+    private final TextColumn textColumn;
     private final TextView titleView;
     private final TextView artistView;
-    private final GradientDrawable playCircleBg;
+    private final MetroTileView.PressFrame playBtn;
+    private final MetroTileView.PressFrame nextBtn;
     private final MetroTileView.IconView playPauseIcon;
     private final DiscView discView;
-    private int lastAccentColor = 0;
+    private int lastDiscPx = 0;
+    private Strings lastStrings;
+
+    private int insetLeft = 0;
+    private int insetRight = 0;
+    private int insetBottom = 0;
+
+    private final int touchSlop;
+    private final int minFlingVelocity;
+    private VelocityTracker velocity;
+    private float downX;
+    private float downY;
+    private boolean tracking = false;
+    private boolean dragging = false;
+    private boolean bandPressed = false;
 
     public MiniPlayerBar(Context context, final AppState appState, final Callbacks callbacks) {
         super(context);
         this.appState = appState;
         this.callbacks = callbacks;
         Theme theme = appState.theme;
-        this.strokeWidthPx = Math.max(1, theme.dp(1f));
+        ViewConfiguration vc = ViewConfiguration.get(context);
+        this.touchSlop = vc.getScaledTouchSlop();
+        this.minFlingVelocity = vc.getScaledMinimumFlingVelocity() * 3;
 
-        // Outer dock absorbs missed touches around the rounded capsule margins.
-        setPadding(theme.dp(16f), theme.dp(4f), theme.dp(16f), theme.dp(12f));
-        setClickable(true);
+        bandView = new View(context);
+        bandView.setBackgroundColor(Theme.BAND_BG);
+        addView(bandView);
 
-        capsuleBg = new GradientDrawable();
-        capsuleBg.setShape(GradientDrawable.RECTANGLE);
-        capsuleBg.setCornerRadius(theme.dp(28f));
-        capsuleBg.setColor(0xE0000000);
-        capsuleBg.setStroke(strokeWidthPx, 0x2EFFFFFF);
+        textColumn = new TextColumn(context);
+        textColumn.setOrientation(LinearLayout.VERTICAL);
+        textColumn.setGravity(Gravity.CENTER_VERTICAL);
 
-        capsuleView = new CapsuleLayout(context);
-        capsuleView.setOrientation(LinearLayout.HORIZONTAL);
-        capsuleView.setGravity(Gravity.CENTER_VERTICAL);
-        capsuleView.setMinimumHeight(theme.dp(62f));
-        capsuleView.setBackgroundDrawable(capsuleBg);
-
-        LinearLayout textCol = new LinearLayout(context);
-        textCol.setOrientation(LinearLayout.VERTICAL);
-        textCol.setGravity(Gravity.CENTER_VERTICAL);
-        textCol.setPadding(theme.dp(18f), theme.dp(8f), theme.dp(8f), theme.dp(8f));
-
-        titleView = new TextView(context);
-        titleView.setTextColor(Theme.TEXT_PRIMARY);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        titleView = createLine(context, Theme.TEXT_PRIMARY, Math.min(theme.spF(16f), theme.dpF(21f)));
         titleView.setTypeface(theme.boldFont);
-        titleView.setSingleLine(true);
-        titleView.setEllipsize(TextUtils.TruncateAt.END);
-        textCol.addView(titleView);
+        textColumn.addView(titleView);
 
-        artistView = new TextView(context);
-        artistView.setTextColor(0xA6FFFFFF);
-        artistView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        artistView = createLine(context, 0xA6FFFFFF, Math.min(theme.spF(12f), theme.dpF(16f)));
         artistView.setTypeface(theme.regularFont);
-        artistView.setSingleLine(true);
-        artistView.setEllipsize(TextUtils.TruncateAt.END);
-        textCol.addView(artistView);
+        LinearLayout.LayoutParams artistLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        artistLp.topMargin = theme.dp(2f);
+        textColumn.addView(artistView, artistLp);
+        addView(textColumn);
 
-        capsuleView.addView(textCol, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-
-        // Dedicated full-height transport zone so nearby brushes never open the player.
-        TransportContainer transportBox = new TransportContainer(context);
-        transportBox.setOrientation(LinearLayout.HORIZONTAL);
-        transportBox.setGravity(Gravity.CENTER_VERTICAL);
-        transportBox.setPadding(theme.dp(2f), theme.dp(6f), theme.dp(6f), theme.dp(6f));
-        transportBox.setClickable(true);
-
-        int touchH = theme.dp(42f);
-        int smallBtnW = theme.dp(36f);
-        int smallIconSize = theme.dp(20f);
-
-        MetroTileView.PressFrame prevBtn = new MetroTileView.PressFrame(context);
-        MetroTileView.IconView prevIcon = new MetroTileView.IconView(
-                context, MetroTileView.IconView.PREV, Theme.TEXT_PRIMARY);
-        FrameLayout.LayoutParams prevIconLp = new FrameLayout.LayoutParams(smallIconSize, smallIconSize);
-        prevIconLp.gravity = Gravity.CENTER;
-        prevBtn.addView(prevIcon, prevIconLp);
-        prevBtn.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appState.skipToPrevious();
-            }
-        });
-        transportBox.addView(prevBtn, new LinearLayout.LayoutParams(smallBtnW, touchH));
-
-        int playTouchW = theme.dp(40f);
-        int playCircleSize = theme.dp(38f);
-        int playIconSize = theme.dp(22f);
-        MetroTileView.PressFrame playBtn = new MetroTileView.PressFrame(context);
-        FrameLayout playCircle = new FrameLayout(context);
-        playCircleBg = MetroTileView.createOvalDrawable(appState.accentColor);
-        lastAccentColor = appState.accentColor;
-        playCircle.setBackgroundDrawable(playCircleBg);
         playPauseIcon = new MetroTileView.IconView(
-                context, MetroTileView.IconView.PLAY, Color.BLACK);
-        FrameLayout.LayoutParams playIconLp = new FrameLayout.LayoutParams(playIconSize, playIconSize);
-        playIconLp.gravity = Gravity.CENTER;
-        playCircle.addView(playPauseIcon, playIconLp);
-        FrameLayout.LayoutParams playCircleLp = new FrameLayout.LayoutParams(playCircleSize, playCircleSize);
-        playCircleLp.gravity = Gravity.CENTER;
-        playBtn.addView(playCircle, playCircleLp);
-        playBtn.setOnClickListener(new OnClickListener() {
+                context, MetroTileView.IconView.PLAY, appState.accentTextColor);
+        playBtn = createButton(context, theme, playPauseIcon, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.togglePlayPause();
             }
         });
-        transportBox.addView(playBtn, new LinearLayout.LayoutParams(playTouchW, touchH));
-
-        MetroTileView.PressFrame nextBtn = new MetroTileView.PressFrame(context);
-        MetroTileView.IconView nextIcon = new MetroTileView.IconView(
-                context, MetroTileView.IconView.NEXT, Theme.TEXT_PRIMARY);
-        FrameLayout.LayoutParams nextIconLp = new FrameLayout.LayoutParams(smallIconSize, smallIconSize);
-        nextIconLp.gravity = Gravity.CENTER;
-        nextBtn.addView(nextIcon, nextIconLp);
-        nextBtn.setOnClickListener(new OnClickListener() {
+        nextBtn = createButton(context, theme, new MetroTileView.IconView(
+                context, MetroTileView.IconView.NEXT, Theme.TEXT_PRIMARY), new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.skipToNext();
             }
         });
-        transportBox.addView(nextBtn, new LinearLayout.LayoutParams(smallBtnW, touchH));
 
-        capsuleView.addView(transportBox, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        progressLine = new ProgressLine(context);
+        addView(progressLine);
 
-        FrameLayout discWrap = new FrameLayout(context);
-        discWrap.setPadding(0, theme.dp(8f), theme.dp(8f), theme.dp(8f));
-        int discPx = theme.dp(46f);
         discView = new DiscView(context);
+        discView.setRimDp(2f, 1f);
+        lastDiscPx = theme.miniPlayerDiscPx;
+        discView.setPreferredArtPx(lastDiscPx);
         discView.setLightFont(theme.lightFont);
-        FrameLayout.LayoutParams discLp = new FrameLayout.LayoutParams(discPx, discPx);
-        discLp.gravity = Gravity.CENTER;
-        discWrap.addView(discView, discLp);
-        capsuleView.addView(discWrap, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        addView(discView);
 
-        capsuleView.setOnClickListener(new OnClickListener() {
+        setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (appState.getCurrentSong() != null && callbacks != null) {
@@ -171,25 +125,219 @@ public final class MiniPlayerBar extends FrameLayout {
                 }
             }
         });
+    }
 
-        addView(capsuleView, new LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    private static TextView createLine(Context context, int color, float textPx) {
+        TextView tv = new TextView(context);
+        tv.setTextColor(color);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
+        tv.setSingleLine(true);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        tv.setIncludeFontPadding(false);
+        return tv;
+    }
+
+    private MetroTileView.PressFrame createButton(Context context, Theme theme,
+            MetroTileView.IconView icon, OnClickListener listener) {
+        MetroTileView.PressFrame button = new MetroTileView.PressFrame(context);
+        int iconPx = theme.dp(28f);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(iconPx, iconPx);
+        lp.gravity = Gravity.CENTER;
+        button.addView(icon, lp);
+        button.setOnClickListener(listener);
+        addView(button);
+        return button;
+    }
+
+    /** Navigation bar insets; the band still spans the whole width and runs behind the bar. */
+    public void setInsets(int left, int right, int bottom) {
+        if (left == insetLeft && right == insetRight && bottom == insetBottom) return;
+        insetLeft = left;
+        insetRight = right;
+        insetBottom = bottom;
+        requestLayout();
     }
 
     @Override
-    protected void dispatchSetPressed(boolean pressed) {
-        // Outer dock margin presses must not highlight the capsule or transport buttons.
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        Theme theme = appState.theme;
+        int width = MeasureSpec.getSize(widthMeasureSpec);
+        int band = theme.miniPlayerBandPx;
+        int disc = theme.miniPlayerDiscPx;
+        int button = theme.dp(48f);
+        int textWidth = Math.max(0, playLeft(width) - theme.dp(4f) - insetLeft - theme.pageMarginPx);
+
+        measureExactly(bandView, width, band + insetBottom);
+        measureExactly(textColumn, textWidth, band);
+        measureExactly(playBtn, button, button);
+        measureExactly(nextBtn, button, button);
+        measureExactly(progressLine, width, theme.dp(2f));
+        measureExactly(discView, disc, disc);
+        setMeasuredDimension(width, theme.miniPlayerOverhangPx + band + insetBottom);
+    }
+
+    private static void measureExactly(View child, int width, int height) {
+        child.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+    }
+
+    private int discLeft(int width) {
+        return width - insetRight - Math.round(appState.theme.miniPlayerDiscPx * 0.9f);
+    }
+
+    private int playLeft(int width) {
+        return discLeft(width) - appState.theme.dp(48f) * 2;
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        Theme theme = appState.theme;
+        int width = r - l;
+        int top = theme.miniPlayerOverhangPx;
+        place(bandView, 0, top);
+        place(progressLine, 0, top);
+        place(textColumn, insetLeft + theme.pageMarginPx, top);
+        int buttonTop = top + (theme.miniPlayerBandPx - theme.dp(48f)) / 2;
+        place(playBtn, playLeft(width), buttonTop);
+        place(nextBtn, playLeft(width) + theme.dp(48f), buttonTop);
+        place(discView, discLeft(width), 0);
+    }
+
+    private static void place(View child, int left, int top) {
+        child.layout(left, top, left + child.getMeasuredWidth(), top + child.getMeasuredHeight());
+    }
+
+    private boolean inBand(float y) {
+        int top = appState.theme.miniPlayerOverhangPx;
+        return y >= top && y < top + appState.theme.miniPlayerBandPx;
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent event) {
+        switch (event.getAction() & MotionEvent.ACTION_MASK) {
+            case MotionEvent.ACTION_DOWN:
+                startGesture(event);
+                return false;
+            case MotionEvent.ACTION_MOVE:
+                return trackMove(event);
+            default:
+                return false;
+        }
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        return true;
+        switch (event.getAction() & MotionEvent.ACTION_MASK) {
+            case MotionEvent.ACTION_DOWN:
+                // The overhang above the band belongs to the list behind.
+                if (event.getY() < appState.theme.miniPlayerOverhangPx) return false;
+                setBandPressed(inBand(event.getY()));
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (dragging) {
+                    velocity.addMovement(event);
+                    follow(event.getX() - downX);
+                } else {
+                    trackMove(event);
+                    if (!inBand(event.getY())) setBandPressed(false);
+                }
+                return true;
+            case MotionEvent.ACTION_UP:
+                if (dragging) {
+                    fling(event);
+                } else if (bandPressed) {
+                    performClick();
+                }
+                endGesture();
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                endGesture();
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    private void startGesture(MotionEvent event) {
+        endGesture();
+        downX = event.getX();
+        downY = event.getY();
+        tracking = inBand(downY);
+        if (tracking) {
+            velocity = VelocityTracker.obtain();
+            velocity.addMovement(event);
+        }
+    }
+
+    /** Returns true once the movement is a horizontal drag. */
+    private boolean trackMove(MotionEvent event) {
+        if (!tracking) return false;
+        velocity.addMovement(event);
+        if (dragging) return true;
+        float dx = event.getX() - downX;
+        float dy = event.getY() - downY;
+        if (Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy)) {
+            dragging = true;
+            setBandPressed(false);
+            ViewParent parent = getParent();
+            if (parent != null) parent.requestDisallowInterceptTouchEvent(true);
+            follow(dx);
+            return true;
+        }
+        if (Math.abs(dy) > touchSlop) {
+            // Vertical movement is neither a tap nor a fling.
+            tracking = false;
+            setBandPressed(false);
+        }
+        return false;
+    }
+
+    private void follow(float dx) {
+        float max = appState.theme.dpF(40f);
+        textColumn.drag(Math.round(Math.max(-max, Math.min(max, dx * 0.35f))));
+    }
+
+    private void fling(MotionEvent event) {
+        velocity.addMovement(event);
+        velocity.computeCurrentVelocity(1000);
+        float dx = event.getX() - downX;
+        float vx = velocity.getXVelocity();
+        if (Math.abs(dx) >= appState.theme.dpF(56f)
+                || (Math.abs(vx) >= minFlingVelocity && vx * dx > 0f)) {
+            if (dx > 0f) {
+                appState.skipToPrevious();
+            } else {
+                appState.skipToNext();
+            }
+        }
+    }
+
+    private void endGesture() {
+        if (velocity != null) {
+            velocity.recycle();
+            velocity = null;
+        }
+        tracking = false;
+        dragging = false;
+        setBandPressed(false);
+        textColumn.settle();
+    }
+
+    private void setBandPressed(boolean pressed) {
+        if (bandPressed == pressed) return;
+        bandPressed = pressed;
+        bandView.setBackgroundColor(pressed ? Theme.BAND_PRESSED_BG : Theme.BAND_BG);
+    }
+
+    @Override
+    protected void dispatchSetPressed(boolean pressed) {
+        // An accessibility click on the bar must not highlight the buttons.
     }
 
     @Override
     public void setVisibility(int visibility) {
-        if (visibility != VISIBLE && capsuleView != null) {
-            capsuleView.setPressed(false);
+        if (visibility != VISIBLE && textColumn != null) {
+            endGesture();
         }
         super.setVisibility(visibility);
     }
@@ -207,65 +355,125 @@ public final class MiniPlayerBar extends FrameLayout {
         if (!TextUtils.equals(artistView.getText(), song.artist)) {
             artistView.setText(song.artist);
         }
-        if (lastAccentColor != appState.accentColor) {
-            lastAccentColor = appState.accentColor;
-            playCircleBg.setColor(appState.accentColor);
-            capsuleView.refreshVisual();
-        }
-        playPauseIcon.setIcon(appState.isPlaying() ? MetroTileView.IconView.PAUSE : MetroTileView.IconView.PLAY);
-        playPauseIcon.setIconColor(Color.BLACK);
+        boolean playing = appState.isPlaying();
+        playPauseIcon.setIcon(playing ? MetroTileView.IconView.PAUSE : MetroTileView.IconView.PLAY);
+        playPauseIcon.setIconColor(appState.accentTextColor);
+        updateDescriptions(playing);
+        applyDiscSize();
         discView.bind(song.artworkUri, song.title, appState.accentColor,
-                appState.isPlaying(), false, appState.imageLoader);
+                playing, false, appState.imageLoader);
+        updateProgress();
     }
 
-    private final class CapsuleLayout extends LinearLayout {
-        CapsuleLayout(Context context) {
+    public void updateProgress() {
+        long duration = appState.getDurationMs();
+        float fraction = duration > 0L
+                ? (float) appState.getCurrentPositionMs() / (float) duration : 0f;
+        progressLine.set(Math.max(0f, Math.min(1f, fraction)), appState.accentColor);
+    }
+
+    private void updateDescriptions(boolean playing) {
+        Strings s = appState.strings;
+        String playLabel = playing ? s.pause : s.play;
+        if (!TextUtils.equals(playBtn.getContentDescription(), playLabel)) {
+            playBtn.setContentDescription(playLabel);
+        }
+        if (lastStrings == s) return;
+        lastStrings = s;
+        nextBtn.setContentDescription(s.nextTrack);
+        if (Build.VERSION.SDK_INT >= 21) {
+            Api21PlayerActions.apply(this, R.id.action_previous_track,
+                    s.openNowPlaying, s.previousTrack, new Runnable() {
+                        @Override
+                        public void run() {
+                            appState.skipToPrevious();
+                        }
+                    });
+        }
+    }
+
+    private void applyDiscSize() {
+        int discPx = appState.theme.miniPlayerDiscPx;
+        if (discPx == lastDiscPx) return;
+        lastDiscPx = discPx;
+        discView.setPreferredArtPx(discPx);
+        requestLayout();
+    }
+
+    /** Title and artist; follows the finger during a fling, clipped to its own frame. */
+    private static final class TextColumn extends LinearLayout {
+        private final Scroller scroller;
+        private int offset = 0;
+
+        TextColumn(Context context) {
             super(context);
+            scroller = new Scroller(context);
         }
 
-        void refreshVisual() {
-            if (isPressed()) {
-                capsuleBg.setColor(0xEB182222);
-                capsuleBg.setStroke(strokeWidthPx, Theme.withAlpha(appState.accentColor, 160));
-            } else {
-                capsuleBg.setColor(0xE0000000);
-                capsuleBg.setStroke(strokeWidthPx, 0x2EFFFFFF);
+        void drag(int px) {
+            scroller.forceFinished(true);
+            if (offset != px) {
+                offset = px;
+                invalidate();
             }
+        }
+
+        void settle() {
+            if (offset == 0 || !scroller.isFinished()) return;
+            scroller.startScroll(offset, 0, -offset, 0, 180);
             invalidate();
         }
 
         @Override
-        protected void dispatchSetPressed(boolean pressed) {
-            // Do not forward capsule press into transportBox / prev / play / next.
-            refreshVisual();
+        public void computeScroll() {
+            if (scroller.computeScrollOffset()) {
+                offset = scroller.getCurrX();
+                postInvalidate();
+            }
         }
 
         @Override
         protected void dispatchDraw(Canvas canvas) {
-            if (isPressed()) {
-                canvas.save();
-                canvas.scale(0.985f, 0.985f, getWidth() * 0.5f, getHeight() * 0.5f);
-                super.dispatchDraw(canvas);
-                canvas.restore();
-            } else {
-                super.dispatchDraw(canvas);
-            }
+            canvas.save();
+            canvas.clipRect(0, 0, getWidth(), getHeight());
+            canvas.translate(offset, 0);
+            super.dispatchDraw(canvas);
+            canvas.restore();
         }
     }
 
-    private static final class TransportContainer extends LinearLayout {
-        TransportContainer(Context context) {
+    private static final class ProgressLine extends View {
+        private final Paint paint = new Paint();
+        private float fraction = 0f;
+        private int shownPx = 0;
+        private int accentColor = Theme.DEFAULT_ACCENT;
+
+        ProgressLine(Context context) {
             super(context);
         }
 
-        @Override
-        protected void dispatchSetPressed(boolean pressed) {
-            // Absorb gap touches without pressing sibling transport buttons.
+        void set(float next, int color) {
+            fraction = next;
+            int px = Math.round(next * getWidth());
+            if (px != shownPx || color != accentColor) {
+                shownPx = px;
+                accentColor = color;
+                invalidate();
+            }
         }
 
         @Override
-        public boolean onTouchEvent(MotionEvent event) {
-            return true;
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            shownPx = Math.round(fraction * w);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            paint.setColor(accentColor);
+            canvas.drawRect(0, 0, shownPx, getHeight(), paint);
+            paint.setColor(0x24FFFFFF);
+            canvas.drawRect(shownPx, 0, getWidth(), getHeight(), paint);
         }
     }
 }

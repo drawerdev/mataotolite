@@ -19,16 +19,27 @@ public final class Theme {
         v.setHorizontalFadingEdgeEnabled(false);
     }
 
-    public static final int BG_TOP = 0xFF002222;
+    public static final int BG_TOP = 0xFF22000F;
     public static final int BG_BOTTOM = 0xFF000000;
     public static final int TEXT_PRIMARY = 0xFFFFFFFF;
     public static final int TEXT_SECONDARY = 0xFFAAAAAA;
     public static final int TEXT_MUTED = 0xFF666666;
     public static final int DIVIDER = 0xFF333333;
     public static final int TILE_BG = 0x1EFFFFFF;
-    public static final int TILE_BG_DARK = 0xCC111414;
-    public static final int DIALOG_BG = 0xFF1A1F1F;
-    public static final int DEFAULT_ACCENT = 0xFF81D8D0;
+    public static final int TILE_BG_DARK = 0xCC161214;
+    // Dark surfaces, in the hue of BG_TOP.
+    public static final int DIALOG_BG = 0xFF221C1F;
+    public static final int FIELD_BG = 0xFF2E262A;
+    public static final int BUTTON_BG = 0xFF312B2E;
+    public static final int BAR_BG = 0xFF271E22;
+    public static final int BAR_BUTTON_BG = 0xFF382D32;
+    public static final int BAND_BG = 0xFF190E13;
+    public static final int BAND_PRESSED_BG = 0xFF2A1B22;
+    public static final int DEFAULT_ACCENT = 0xFFD80073;
+
+    // Mini player disc sizes: small, standard, large, extra large.
+    private static final float[] MINI_DISC_DP = {76f, 100f, 124f, 148f};
+    public static final int MINI_DISC_DEFAULT_STEP = 1;
 
     public final float density;
     public final float scaledDensity;
@@ -50,7 +61,10 @@ public final class Theme {
     public final int startLinkGapPx;
     public final float wideTileRatio;
     public final int miniPlayerHeightPx;
-    public final int miniPlayerClearancePx;
+    public int miniPlayerClearancePx;
+    public int miniPlayerDiscPx;
+    public int miniPlayerBandPx;
+    public int miniPlayerOverhangPx;
     public final int statusBarHeightPx;
 
     public final Typeface lightFont;
@@ -58,6 +72,8 @@ public final class Theme {
     public final Typeface boldFont;
 
     public int accentColor = DEFAULT_ACCENT;
+    public int accentTextColor = accentText(DEFAULT_ACCENT);
+    public int onAccentColor = onAccent(DEFAULT_ACCENT);
 
     public Theme(Context context) {
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
@@ -81,12 +97,67 @@ public final class Theme {
         this.startLinkGapPx = dp(isCompact ? 10f : 14f);
         this.wideTileRatio = isCompact ? 2.8f : 2.4f;
         this.miniPlayerHeightPx = dp(isCompact ? 50f : 60f);
-        this.miniPlayerClearancePx = dp(104f);
+        applyMiniPlayerDiscSize(MINI_DISC_DEFAULT_STEP);
         this.statusBarHeightPx = Build.VERSION.SDK_INT >= 19 ? readStatusBarHeight(context.getResources()) : 0;
 
         this.lightFont = loadLightFont(context);
         this.regularFont = Typeface.SANS_SERIF;
         this.boldFont = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
+    }
+
+    public void applyMiniPlayerDiscSize(int step) {
+        int i = Math.max(0, Math.min(MINI_DISC_DP.length - 1, step));
+        // Width left for the disc: screen - page margin - 4 gap - 96 buttons (2 x 48)
+        // - 110 kept for the title. The disc takes 0.9d from the right edge.
+        float maxDp = Math.max(48f,
+                (screenWidthPx / density - pageMarginPx / density - 4f - 96f - 110f) / 0.9f);
+        float discDp = Math.min(MINI_DISC_DP[i], maxDp);
+        this.miniPlayerDiscPx = dp(discDp);
+        this.miniPlayerBandPx = dp(64f);
+        this.miniPlayerOverhangPx = Math.round(miniPlayerDiscPx * 0.1f);
+        this.miniPlayerClearancePx = miniPlayerBandPx + miniPlayerOverhangPx + dp(16f);
+    }
+
+    public void setAccent(int color) {
+        accentColor = color;
+        accentTextColor = accentText(color);
+        onAccentColor = onAccent(color);
+    }
+
+    /** WCAG relative luminance; alpha is ignored. */
+    public static double luminance(int color) {
+        return 0.2126 * linear(Color.red(color))
+                + 0.7152 * linear(Color.green(color))
+                + 0.0722 * linear(Color.blue(color));
+    }
+
+    private static double linear(int channel) {
+        double v = channel / 255.0;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+
+    public static double contrast(int a, int b) {
+        double la = luminance(a);
+        double lb = luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    /** Black or white, whichever reads better on the fill. */
+    public static int onAccent(int fill) {
+        return contrast(fill, 0xFF000000) >= contrast(fill, 0xFFFFFFFF) ? 0xFF000000 : 0xFFFFFFFF;
+    }
+
+    /** The accent for text on dark ground: mixed with white in 1/64 steps until 4.5:1 on DIALOG_BG. */
+    public static int accentText(int accent) {
+        int color = accent;
+        for (int i = 1; i <= 64 && contrast(color, DIALOG_BG) < 4.5; i++) {
+            int r = Color.red(accent);
+            int g = Color.green(accent);
+            int b = Color.blue(accent);
+            color = Color.argb(Color.alpha(accent),
+                    r + (255 - r) * i / 64, g + (255 - g) * i / 64, b + (255 - b) * i / 64);
+        }
+        return color;
     }
 
     private static Typeface loadLightFont(Context context) {

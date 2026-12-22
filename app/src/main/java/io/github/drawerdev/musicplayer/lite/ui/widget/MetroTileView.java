@@ -106,7 +106,7 @@ public final class MetroTileView {
 
         public PanoramaTitleView(Context context, Theme theme, String title) {
             this(context, theme, title, theme.panoramaTitleSp,
-                    theme.panoramaTitleTopTrimPx, Theme.withAlpha(theme.accentColor, 115));
+                    theme.panoramaTitleTopTrimPx, Theme.withAlpha(theme.accentTextColor, 115));
         }
 
         public PanoramaTitleView(
@@ -142,7 +142,7 @@ public final class MetroTileView {
         }
 
         public void setAccentColor(int accentColor) {
-            setTextColor(Theme.withAlpha(accentColor, 115));
+            setTextColor(Theme.withAlpha(Theme.accentText(accentColor), 115));
         }
 
         public void setLeftPaddingPx(int leftPadPx) {
@@ -339,10 +339,15 @@ public final class MetroTileView {
                     break;
                 }
                 case MOON: {
-                    rectF.set(cx - r * 0.7f, cy - r * 0.7f, cx + r * 0.7f, cy + r * 0.7f);
-                    canvas.drawArc(rectF, -60f, 240f, false, strokePaint);
-                    rectF.set(cx - r * 0.1f, cy - r * 0.65f, cx + r * 0.75f, cy + r * 0.25f);
-                    canvas.drawArc(rectF, 45f, 150f, false, strokePaint);
+                    // Crescent open to the upper right; both arcs end at the same two points.
+                    float mr = r * 0.8f;
+                    rectF.set(cx - mr, cy - mr, cx + mr, cy + mr);
+                    canvas.drawArc(rectF, 10f, 250f, false, strokePaint);
+                    float ix = cx + mr * 0.44f;
+                    float iy = cy - mr * 0.44f;
+                    float ir = mr * 0.82f;
+                    rectF.set(ix - ir, iy - ir, ix + ir, iy + ir);
+                    canvas.drawArc(rectF, 48f, 174f, false, strokePaint);
                     break;
                 }
                 case BACK: {
@@ -582,13 +587,14 @@ public final class MetroTileView {
             super(context);
             bgPaint.setStyle(Paint.Style.FILL);
             bgPaint.setColor(theme.accentColor);
-            letterPaint.setColor(Theme.TEXT_PRIMARY);
+            letterPaint.setColor(theme.onAccentColor);
             letterPaint.setTypeface(theme.lightFont);
             letterPaint.setTextAlign(Paint.Align.CENTER);
         }
 
         public void bind(Uri uri, String title, int targetPx, int accentColor, Theme theme, ImageLoader loader) {
             bgPaint.setColor(accentColor);
+            letterPaint.setColor(Theme.onAccent(accentColor));
             this.fallbackLetter = firstUpperLetter(title, "A");
             float sp = targetPx > 0 ? Math.min(32f, Math.max(20f, targetPx / theme.density * 0.34f)) : 32f;
             letterPaint.setTextSize(TypedValue.applyDimension(
@@ -728,7 +734,7 @@ public final class MetroTileView {
                 letter.setText(firstUpperLetter(fallbackTitle, ""));
                 letter.setTypeface(theme.lightFont);
                 letter.setTextSize(TypedValue.COMPLEX_UNIT_SP, letterSp);
-                letter.setTextColor(0xCCFFFFFF);
+                letter.setTextColor(Theme.withAlpha(Theme.onAccent(accentColor), 0xCC));
                 letter.setGravity(Gravity.CENTER);
                 layer.addView(letter, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

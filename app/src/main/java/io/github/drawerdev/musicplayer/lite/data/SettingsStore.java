@@ -18,7 +18,7 @@ public final class SettingsStore {
     public static final String PREFS_NAME = "theme_settings";
 
     public static final String KEY_ACCENT_COLOR = "accent_color";
-    public static final String DEFAULT_ACCENT_COLOR = "#FF81D8D0";
+    public static final String DEFAULT_ACCENT_COLOR = "#FFD80073";
 
     public static final String KEY_HIDE_SHORT_AUDIO = "hide_short_audio";
     public static final String KEY_SELECTED_SCAN_FOLDERS = "selected_scan_folders";
@@ -33,6 +33,8 @@ public final class SettingsStore {
 
     public static final String KEY_BACKGROUND_ART = "background_album_art";
     public static final String KEY_DISC_ROTATION = "disc_rotation_enabled";
+    public static final String KEY_MINI_PLAYER_DISC_SIZE = "mini_player_disc_size";
+    public static final String KEY_DESK_CLOCK_NIGHT = "desk_clock_night";
     public static final String KEY_ALBUM_GRID_COLUMNS = "album_grid_columns";
     public static final String KEY_ARTIST_GRID_COLUMNS = "artist_grid_columns";
 
@@ -174,6 +176,23 @@ public final class SettingsStore {
 
     public void saveDiscRotationEnabled(boolean enabled) {
         save(prefs.edit().putBoolean(KEY_DISC_ROTATION, enabled));
+    }
+
+    /** 0 = small, 1 = standard, 2 = large, 3 = extra large. */
+    public int getMiniPlayerDiscSize() {
+        return prefs.getInt(KEY_MINI_PLAYER_DISC_SIZE, 1);
+    }
+
+    public void saveMiniPlayerDiscSize(int step) {
+        save(prefs.edit().putInt(KEY_MINI_PLAYER_DISC_SIZE, step));
+    }
+
+    public boolean getDeskClockNight() {
+        return prefs.getBoolean(KEY_DESK_CLOCK_NIGHT, false);
+    }
+
+    public void saveDeskClockNight(boolean night) {
+        save(prefs.edit().putBoolean(KEY_DESK_CLOCK_NIGHT, night));
     }
 
     public int getAlbumGridColumns(int defaultColumns) {

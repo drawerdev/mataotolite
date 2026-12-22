@@ -94,6 +94,8 @@ public final class AppState implements PlaybackService.Listener {
     public Strings strings;
     public String languageCode = "";
     public int accentColor;
+    public int accentTextColor;
+    public int onAccentColor;
     public boolean hideShortAudio = true;
     public Set<String> selectedScanFolders;
     public String sortCriteria = "TITLE";
@@ -102,6 +104,7 @@ public final class AppState implements PlaybackService.Listener {
 
     public boolean backgroundArtEnabled = false;
     public boolean discRotationEnabled = false;
+    public int miniPlayerDiscSize = Theme.MINI_DISC_DEFAULT_STEP;
     public int albumGridColumns;
     public int artistGridColumns;
     public boolean showDeviceInfo = false;
@@ -188,20 +191,29 @@ public final class AppState implements PlaybackService.Listener {
 
     public void updateConfiguration(Context context) {
         this.theme = new Theme(context);
-        this.theme.accentColor = this.accentColor;
+        applyAccent(this.accentColor);
+        this.theme.applyMiniPlayerDiscSize(this.miniPlayerDiscSize);
+    }
+
+    private void applyAccent(int color) {
+        theme.setAccent(color);
+        accentColor = color;
+        accentTextColor = theme.accentTextColor;
+        onAccentColor = theme.onAccentColor;
     }
 
     public void loadSettingsSnapshot() {
         this.languageCode = settings.getLanguage();
         this.strings = Strings.forCode(languageCode);
-        this.accentColor = Theme.parseColorSafe(settings.getAccentColorHex(), Theme.DEFAULT_ACCENT);
-        this.theme.accentColor = this.accentColor;
+        applyAccent(Theme.parseColorSafe(settings.getAccentColorHex(), Theme.DEFAULT_ACCENT));
         this.hideShortAudio = settings.getHideShortAudio();
         this.selectedScanFolders = settings.getSelectedScanFolders();
         this.sortCriteria = settings.getSongsSortCriteria();
         this.sortAscending = settings.getSongsSortAscending();
         this.backgroundArtEnabled = settings.getBackgroundArtEnabled();
         this.discRotationEnabled = settings.getDiscRotationEnabled();
+        this.miniPlayerDiscSize = Math.max(0, Math.min(3, settings.getMiniPlayerDiscSize()));
+        this.theme.applyMiniPlayerDiscSize(this.miniPlayerDiscSize);
         this.albumGridColumns = clampGrid(settings.getAlbumGridColumns(theme.defaultAlbumCols()), 2, 4);
         this.artistGridColumns = clampGrid(settings.getArtistGridColumns(theme.defaultArtistCols()), 2, 4);
         this.showDeviceInfo = settings.getShowDeviceInfo();
@@ -995,8 +1007,7 @@ public final class AppState implements PlaybackService.Listener {
     // --- Settings Mutators ---
 
     public void setAccentColor(int color) {
-        this.accentColor = color;
-        this.theme.accentColor = color;
+        applyAccent(color);
         settings.saveAccentColorHex(Theme.toHexColor(color));
         notifySettingsListeners();
     }
@@ -1048,6 +1059,13 @@ public final class AppState implements PlaybackService.Listener {
     public void setDiscRotationEnabled(boolean enabled) {
         this.discRotationEnabled = enabled;
         settings.saveDiscRotationEnabled(enabled);
+        notifySettingsListeners();
+    }
+
+    public void setMiniPlayerDiscSize(int step) {
+        this.miniPlayerDiscSize = Math.max(0, Math.min(3, step));
+        settings.saveMiniPlayerDiscSize(this.miniPlayerDiscSize);
+        theme.applyMiniPlayerDiscSize(this.miniPlayerDiscSize);
         notifySettingsListeners();
     }
 

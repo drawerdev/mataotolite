@@ -107,10 +107,11 @@ public final class PlaylistsPageView extends LinearLayout {
     }
 
     public void rebuild() {
+        listView.setPadding(0, 0, 0, appState.theme.miniPlayerClearancePx);
         Strings s = appState.strings;
         titleView.setAccentColor(appState.accentColor);
         newBtnText.setText("+ " + s.newPlaylist);
-        newBtnText.setTextColor(appState.accentColor);
+        newBtnText.setTextColor(appState.accentTextColor);
         if (appState.allPlaylists.isEmpty()) {
             emptyHintView.setVisibility(VISIBLE);
             emptyHintView.setText(s.playlistHint);

@@ -249,7 +249,7 @@ public final class DetailScreenView extends LinearLayout {
         letter.setText(MetroTileView.firstUpperLetter(album.title, ""));
         letter.setTypeface(t.lightFont);
         letter.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32f);
-        letter.setTextColor(Theme.TEXT_PRIMARY);
+        letter.setTextColor(appState.onAccentColor);
         letter.setGravity(Gravity.CENTER);
         artBox.addView(letter, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -270,7 +270,7 @@ public final class DetailScreenView extends LinearLayout {
         TextView albumTitle = new TextView(ctx);
         albumTitle.setText(album.title);
         albumTitle.setTypeface(t.lightFont);
-        albumTitle.setTextColor(appState.accentColor);
+        albumTitle.setTextColor(appState.accentTextColor);
         albumTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, t.isCompact ? 20f : 24f);
         albumTitle.setMaxLines(3);
         albumTitle.setEllipsize(TextUtils.TruncateAt.END);
@@ -308,7 +308,7 @@ public final class DetailScreenView extends LinearLayout {
             boolean showUserPlaylistActions
     ) {
         MetroTileView.PanoramaTitleView bigTitle = new MetroTileView.PanoramaTitleView(
-                ctx, t, title, t.detailTitleSp, t.dp(t.isCompact ? 6f : 10f), appState.accentColor);
+                ctx, t, title, t.detailTitleSp, t.dp(t.isCompact ? 6f : 10f), appState.accentTextColor);
         bigTitle.setLeftPaddingPx(t.pageMarginPx);
         headerBody.addView(bigTitle, new LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -332,7 +332,7 @@ public final class DetailScreenView extends LinearLayout {
             editRow.setPadding(t.pageMarginPx, t.dp(4f), t.pageMarginPx, t.dp(4f));
 
             MetroTileView.PressLinear renameBtn = MetroTileView.createLinkRow(
-                    ctx, t, s.renamePlaylist, appState.accentColor, 14f);
+                    ctx, t, s.renamePlaylist, appState.accentTextColor, 14f);
             renameBtn.setPadding(0, t.dp(4f), 0, t.dp(4f));
             renameBtn.setOnClickListener(new OnClickListener() {
                 @Override
@@ -513,10 +513,10 @@ public final class DetailScreenView extends LinearLayout {
                 vh.num.setText(mode == MODE_ALBUM && song.trackNumber > 0
                         ? String.valueOf(song.trackNumber)
                         : String.valueOf(position + 1));
-                vh.num.setTextColor(isPlayingThis ? appState.accentColor : 0x66FFFFFF);
+                vh.num.setTextColor(isPlayingThis ? appState.accentTextColor : 0x66FFFFFF);
             }
             vh.title.setText(song.title);
-            vh.title.setTextColor(isPlayingThis ? appState.accentColor : Theme.TEXT_PRIMARY);
+            vh.title.setTextColor(isPlayingThis ? appState.accentTextColor : Theme.TEXT_PRIMARY);
             vh.title.setTypeface(t.boldFont);
             String subText = mode == MODE_ALBUM
                     ? song.artist
@@ -524,7 +524,7 @@ public final class DetailScreenView extends LinearLayout {
                             ? ((song.album != null && song.album.length() > 0) ? song.album : song.artist)
                             : (song.artist + " \u00B7 " + song.album));
             vh.subtitle.setText(subText);
-            vh.subtitle.setTextColor(isPlayingThis ? appState.accentColor : 0x99FFFFFF);
+            vh.subtitle.setTextColor(isPlayingThis ? appState.accentTextColor : 0x99FFFFFF);
             vh.duration.setText(TracksPageView.formatDuration(song.durationMs));
             return convertView;
         }

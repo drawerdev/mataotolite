@@ -26,6 +26,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import io.github.drawerdev.musicplayer.lite.compat.Api21Insets;
 import io.github.drawerdev.musicplayer.lite.device.MusicHome;
 import io.github.drawerdev.musicplayer.lite.model.AlbumItem;
 import io.github.drawerdev.musicplayer.lite.model.ArtistItem;
@@ -85,6 +86,9 @@ public final class MainActivity extends Activity implements
     private boolean progressTimerRunning = false;
     private boolean backArmed = false;
     private long lastPlayerOpenUptimeMs = 0L;
+    private int insetLeft = 0;
+    private int insetRight = 0;
+    private int insetBottom = 0;
 
     private final Runnable clearBackArmedRunnable = new Runnable() {
         @Override
@@ -106,6 +110,8 @@ public final class MainActivity extends Activity implements
             View top = topScreen();
             if (top instanceof PlayerScreenView) {
                 ((PlayerScreenView) top).updateProgress();
+            } else if (miniPlayerBar.getVisibility() == View.VISIBLE) {
+                miniPlayerBar.updateProgress();
             }
             handler.postDelayed(this, 1000L);
         }
@@ -118,7 +124,7 @@ public final class MainActivity extends Activity implements
             stopProgressTimer();
             boolean recentlyVisible = isStarted || (SystemClock.elapsedRealtime() - lastStoppedAt < 3000L);
             if (recentlyVisible && appState != null && appState.lockScreenPlayer && appState.getCurrentSong() != null) {
-                openPlayerScreen();
+                showPlayerScreen();
             }
         }
     };
@@ -328,16 +334,31 @@ public final class MainActivity extends Activity implements
         screenHost.addView(homeView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        if (Build.VERSION.SDK_INT >= 21) {
+            Api21Insets.apply(rootLayout, new Api21Insets.Listener() {
+                @Override
+                public void onInsets(int left, int right, int bottom) {
+                    insetLeft = left;
+                    insetRight = right;
+                    insetBottom = bottom;
+                    applyScreenInsets();
+                    miniPlayerBar.setInsets(left, right, bottom);
+                }
+            });
+        }
+
         syncUiChrome();
     }
 
     private MiniPlayerBar createMiniPlayerBar() {
-        return new MiniPlayerBar(this, appState, new MiniPlayerBar.Callbacks() {
+        MiniPlayerBar bar = new MiniPlayerBar(this, appState, new MiniPlayerBar.Callbacks() {
             @Override
             public void onOpenPlayer() {
                 openPlayerScreen();
             }
         });
+        bar.setInsets(insetLeft, insetRight, insetBottom);
+        return bar;
     }
 
     private FrameLayout.LayoutParams createMiniPlayerLayoutParams() {
@@ -450,6 +471,31 @@ public final class MainActivity extends Activity implements
         syncProgressTimer();
     }
 
+    /** The desk clock reaches the screen edges and places its content inside the insets itself. */
+    private void applyScreenInsets() {
+        View top = topScreen();
+        if (top instanceof DeskClockScreenView) {
+            screenHost.setPadding(0, 0, 0, 0);
+            ((DeskClockScreenView) top).setInsets(insetLeft, insetRight, insetBottom);
+        } else {
+            screenHost.setPadding(insetLeft, 0, insetRight, insetBottom);
+        }
+    }
+
+    private View screenBelowTop() {
+        return screenStack.size() >= 2 ? screenStack.get(screenStack.size() - 2) : null;
+    }
+
+    /** Goes back if the player is right below, so that player and clock never pile up. */
+    private void showPlayerScreen() {
+        if (screenBelowTop() instanceof PlayerScreenView
+                && topScreen() instanceof DeskClockScreenView) {
+            popScreen();
+        } else {
+            openPlayerScreen();
+        }
+    }
+
     private void openPlayerScreen() {
         if (topScreen() instanceof PlayerScreenView) return;
         long now = SystemClock.uptimeMillis();
@@ -476,10 +522,20 @@ public final class MainActivity extends Activity implements
 
     private void openDeskClockScreen() {
         if (topScreen() instanceof DeskClockScreenView) return;
-        DeskClockScreenView dv = new DeskClockScreenView(this, appState, new Runnable() {
+        if (screenBelowTop() instanceof DeskClockScreenView) {
+            popScreen();
+            return;
+        }
+        DeskClockScreenView dv = new DeskClockScreenView(this, appState,
+                new DeskClockScreenView.Callbacks() {
             @Override
-            public void run() {
+            public void onBack() {
                 popScreen();
+            }
+
+            @Override
+            public void onOpenPlayer() {
+                showPlayerScreen();
             }
         });
         pushScreen(dv);
@@ -571,6 +627,7 @@ public final class MainActivity extends Activity implements
 
     private void syncUiChrome() {
         View top = topScreen();
+        applyScreenInsets();
         boolean showMini = (top instanceof HomeView || top instanceof DetailScreenView);
         if (showMini) {
             miniPlayerBar.update();
@@ -585,7 +642,8 @@ public final class MainActivity extends Activity implements
                 ? collectFallbackArtworkUris(artUri)
                 : null;
         glowBg.setAccentColor(appState.accentColor);
-        glowBg.setBackgroundArt(appState.backgroundArtEnabled, artUri, fallbackArts, appState.imageLoader);
+        boolean art = appState.backgroundArtEnabled && !(top instanceof DeskClockScreenView);
+        glowBg.setBackgroundArt(art, artUri, fallbackArts, appState.imageLoader);
 
         // Lock screen player flag & keep-screen-on flag
         Window w = getWindow();
@@ -609,6 +667,7 @@ public final class MainActivity extends Activity implements
                 }
             }
         }
+        syncProgressTimer();
     }
 
     private List<Uri> collectFallbackArtworkUris(Uri primaryUri) {
@@ -821,7 +880,9 @@ public final class MainActivity extends Activity implements
     }
 
     private boolean shouldRunProgressTimer() {
-        return isResumed && appState.isPlaying() && (topScreen() instanceof PlayerScreenView);
+        return isResumed && appState.isPlaying()
+                && (topScreen() instanceof PlayerScreenView
+                || (miniPlayerBar != null && miniPlayerBar.getVisibility() == View.VISIBLE));
     }
 
     private void syncProgressTimer() {
@@ -965,8 +1026,10 @@ public final class MainActivity extends Activity implements
                 w.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
                 w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
                 w.setStatusBarColor(Color.TRANSPARENT);
+                w.setNavigationBarColor(Color.TRANSPARENT);
                 w.getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
             }
         }
     }

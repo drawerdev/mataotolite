@@ -84,6 +84,7 @@ public final class ArtistsPageView extends LinearLayout {
     }
 
     public void rebuild() {
+        listView.setPadding(0, 0, 0, appState.theme.miniPlayerClearancePx);
         Strings s = appState.strings;
         titleView.setAccentColor(appState.accentColor);
         if (appState.artists.isEmpty()) {

@@ -113,7 +113,7 @@ public final class LicensesScreenView extends LinearLayout {
 
         toggleBtn = new TextView(context);
         toggleBtn.setText(s.showLicenseText);
-        toggleBtn.setTextColor(appState.accentColor);
+        toggleBtn.setTextColor(appState.accentTextColor);
         toggleBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         toggleBtn.setTypeface(t.lightFont);
         toggleBtn.setPadding(0, t.dp(8f), 0, t.dp(8f));

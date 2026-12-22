@@ -2,278 +2,216 @@ package io.github.drawerdev.musicplayer.lite.ui.screen;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.TextUtils;
 import android.text.format.DateFormat;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import io.github.drawerdev.musicplayer.lite.compat.Api14ScreenReader;
 import io.github.drawerdev.musicplayer.lite.model.Song;
 import io.github.drawerdev.musicplayer.lite.ui.AppState;
 import io.github.drawerdev.musicplayer.lite.ui.Theme;
+import io.github.drawerdev.musicplayer.lite.ui.widget.DeskArcView;
+import io.github.drawerdev.musicplayer.lite.ui.widget.DeskFaceView;
+import io.github.drawerdev.musicplayer.lite.ui.widget.DeskGeometry;
 import io.github.drawerdev.musicplayer.lite.ui.widget.DiscView;
 import io.github.drawerdev.musicplayer.lite.ui.widget.MetroTileView;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /**
- * Ambient Desk Clock mode:
- * - Zero-allocation Canvas char[] digit rendering with partial invalidate() for seconds
- * - Portrait stacked HH/mm + peeking CD at bottom; Landscape poster layout + half-peek CD on right
- * - 4-second inactivity dimming of HUD alpha + window brightness (0.15f), restoring -1f on touch/exit
+ * Desk clock: a large disc rising from the bottom (from the right in landscape) with the
+ * progress as an arc on its rim. Controls appear on touch for 4 seconds; night mode turns
+ * the screen black and dim. The layout is computed by {@link DeskGeometry}.
  */
 public final class DeskClockScreenView extends FrameLayout {
 
+    public interface Callbacks {
+        void onBack();
+
+        void onOpenPlayer();
+    }
+
+    private static final long HIDE_DELAY_MS = 4000L;
+    private static final float NIGHT_BRIGHTNESS = 0.15f;
+    // Burn-in shifts in dp, one per minute; neighbours differ by at most 2dp per axis.
+    private static final int[] SHIFT_X = {0, 2, 4, 4, 4, 2, 0, 0, 2};
+    private static final int[] SHIFT_Y = {0, 0, 0, 2, 4, 4, 4, 2, 2};
+
     private final AppState appState;
-    private final Runnable onBack;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Calendar cal = Calendar.getInstance();
 
-    private final MetroTileView.PanoramaTitleView watermarkView;
     private final DiscView discView;
-    private final View scrimView;
-    private final LinearLayout infoCol;
-    private final DeskClockDigitsView digitsView;
-    private final TextView dateView;
-    private final TextView modelView;
-    private final TextView batteryView;
-    private final TextView trackTitleView;
-    private final TextView trackArtistView;
-    private final GradientDrawable playCircleBg;
-    private final MetroTileView.IconView playPauseIcon;
-    private final DeskClockProgressView progressView;
+    private final DeskArcView arcView;
+    private final DeskFaceView faceView;
+    private final View titleHit;
     private final MetroTileView.PressFrame backBtn;
+    private final MetroTileView.PressFrame moonBtn;
+    private final MetroTileView.PressFrame prevBtn;
+    private final MetroTileView.PressFrame playBtn;
+    private final MetroTileView.PressFrame nextBtn;
+    private final MetroTileView.IconView moonIcon;
+    private final MetroTileView.IconView playIcon;
 
-    private boolean isHudDimmed = false;
+    private int insetLeft = 0;
+    private int insetRight = 0;
+    private int insetBottom = 0;
     private boolean screenActive = false;
-    private int lastW = 0;
-    private int lastH = 0;
-    private int lastScrimOrientation = -1;
+    private boolean screenReader = false;
+    private boolean controls = false;
+    private boolean swallowing = false;
+    private boolean night = false;
+    private long shownMinute = -1L;
 
-    private final Runnable secondTickRunnable = new Runnable() {
+    private String date = "";
+    private String battery = "";
+    private String clock = "";
+    private String ampm = "";
+    private String title = "";
+    private String artist = "";
+
+    private final Runnable tickRunnable = new Runnable() {
         @Override
         public void run() {
             if (!screenActive) return;
-            digitsView.tickTime();
+            if (System.currentTimeMillis() / 60000L != shownMinute) updateDateBattery();
             updateProgress();
-            long nowMs = System.currentTimeMillis();
-            long delay = 1000L - (nowMs % 1000L);
-            if (delay < 80L) delay += 1000L;
-            handler.postDelayed(this, delay);
+            scheduleTick();
         }
     };
 
-    private final Runnable dimRunnable = new Runnable() {
+    private final Runnable hideRunnable = new Runnable() {
         @Override
         public void run() {
-            if (!screenActive) return;
-            applyDimState(true);
+            setControls(false);
         }
     };
 
-    public DeskClockScreenView(Context context, final AppState appState, final Runnable onBack) {
+    public DeskClockScreenView(Context context, final AppState appState, final Callbacks callbacks) {
         super(context);
         this.appState = appState;
-        this.onBack = onBack;
-        setClipChildren(true);
         setClickable(true);
-
+        night = appState.settings.getDeskClockNight();
         Theme t = appState.theme;
 
-        // Layer 1: Uppercase artist watermark
-        watermarkView = new MetroTileView.PanoramaTitleView(
-                context, t, "MATAOTO", 80f, 0, Theme.withAlpha(appState.accentColor, 20));
-        watermarkView.setLeftPaddingPx(-t.dp(12f));
-        LayoutParams wlp = new LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        wlp.topMargin = t.statusBarHeightPx + t.dp(18f);
-        addView(watermarkView, wlp);
-
-        // Layer 2: Peeking interactive CD behind scrim & info column
         discView = new DiscView(context);
         discView.setLightFont(t.lightFont);
-        discView.setOnClickListener(new OnClickListener() {
+        discView.setPreferredArtPx(512);
+        discView.setMaxCompositePx(512);
+        discView.setRimDp(0f, 0f);
+        addView(discView);
+
+        arcView = new DeskArcView(context);
+        addView(arcView);
+
+        faceView = new DeskFaceView(context);
+        faceView.setFocusable(true);
+        addView(faceView);
+
+        titleHit = new View(context);
+        titleHit.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                appState.togglePlayPause();
+                callbacks.onOpenPlayer();
             }
         });
-        addView(discView, new LayoutParams(t.dp(220f), t.dp(220f), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        addView(titleHit);
 
-        // Layer 3: Gradient scrim
-        scrimView = new View(context);
-        scrimView.setBackgroundDrawable(MetroTileView.createVerticalGradient(0xEB000000, 0x33000000));
-        addView(scrimView, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        // Layer 4: Foreground info column
-        infoCol = new LinearLayout(context);
-        infoCol.setOrientation(LinearLayout.VERTICAL);
-        infoCol.setPadding(t.pageMarginPx, t.statusBarHeightPx + t.dp(14f), t.pageMarginPx, t.dp(18f));
-        addView(infoCol, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        // Top bar: Back + Date (accent) | optional Model · Battery
-        LinearLayout topBar = new LinearLayout(context);
-        topBar.setOrientation(LinearLayout.HORIZONTAL);
-        topBar.setGravity(Gravity.CENTER_VERTICAL);
-
-        backBtn = new MetroTileView.PressFrame(context);
-        backBtn.addView(new MetroTileView.IconView(context, MetroTileView.IconView.BACK, Theme.TEXT_PRIMARY),
-                new FrameLayout.LayoutParams(t.dp(20f), t.dp(20f), Gravity.CENTER));
-        int btnSz = t.dp(40f);
-        backBtn.setOnClickListener(new OnClickListener() {
+        backBtn = createButton(new MetroTileView.IconView(context,
+                MetroTileView.IconView.BACK, Theme.TEXT_PRIMARY), 24f, false, new OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (onBack != null) onBack.run();
+                callbacks.onBack();
             }
         });
-        topBar.addView(backBtn, new LinearLayout.LayoutParams(btnSz, btnSz));
-
-        dateView = new TextView(context);
-        dateView.setTypeface(t.regularFont);
-        dateView.setTextColor(appState.accentColor);
-        dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        dateView.setSingleLine(true);
-        dateView.setEllipsize(TextUtils.TruncateAt.END);
-        dateView.setPadding(t.dp(6f), 0, t.dp(8f), 0);
-        topBar.addView(dateView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        modelView = new TextView(context);
-        modelView.setTypeface(t.regularFont);
-        modelView.setTextColor(0x61FFFFFF);
-        modelView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        modelView.setSingleLine(true);
-        topBar.addView(modelView);
-
-        batteryView = new TextView(context);
-        batteryView.setTypeface(t.regularFont);
-        batteryView.setTextColor(0x8CFFFFFF);
-        batteryView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        batteryView.setSingleLine(true);
-        topBar.addView(batteryView);
-
-        infoCol.addView(topBar, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        infoCol.addView(new View(context), new LinearLayout.LayoutParams(1, 0, 1f));
-
-        // Digits Canvas
-        digitsView = new DeskClockDigitsView(context, t);
-        infoCol.addView(digitsView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        infoCol.addView(new View(context), new LinearLayout.LayoutParams(1, 0, 1f));
-
-        trackTitleView = new TextView(context);
-        trackTitleView.setTextColor(Theme.TEXT_PRIMARY);
-        trackTitleView.setTypeface(t.boldFont);
-        trackTitleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, t.isCompact ? 18f : 22f);
-        trackTitleView.setSingleLine(true);
-        trackTitleView.setEllipsize(TextUtils.TruncateAt.END);
-        infoCol.addView(trackTitleView);
-
-        trackArtistView = new TextView(context);
-        trackArtistView.setTypeface(t.lightFont);
-        trackArtistView.setTextColor(0xADFFFFFF);
-        trackArtistView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        trackArtistView.setSingleLine(true);
-        trackArtistView.setEllipsize(TextUtils.TruncateAt.END);
-        infoCol.addView(trackArtistView);
-
-        // Transport + Progress row
-        LinearLayout ctrlRow = new LinearLayout(context);
-        ctrlRow.setOrientation(LinearLayout.HORIZONTAL);
-        ctrlRow.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.topMargin = t.dp(10f);
-
-        int cBtn = t.dp(34f);
-        int cIcon = t.dp(18f);
-        int playBtnSz = t.dp(40f);
-        int playIconSz = t.dp(20f);
-        int btnGap = t.dp(10f);
-
-        MetroTileView.PressFrame prevBtn = new MetroTileView.PressFrame(context);
-        prevBtn.addView(new MetroTileView.IconView(context, MetroTileView.IconView.PREV, Theme.TEXT_PRIMARY),
-                new FrameLayout.LayoutParams(cIcon, cIcon, Gravity.CENTER));
-        prevBtn.setOnClickListener(new OnClickListener() {
+        moonIcon = new MetroTileView.IconView(context, MetroTileView.IconView.MOON, Theme.TEXT_PRIMARY);
+        moonBtn = createButton(moonIcon, 24f, false, new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                night = !night;
+                appState.settings.saveDeskClockNight(night);
+                applyMode();
+            }
+        });
+        prevBtn = createButton(new MetroTileView.IconView(context,
+                MetroTileView.IconView.PREV, Theme.TEXT_PRIMARY), 48f, true, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.skipToPrevious();
             }
         });
-        LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(cBtn, cBtn);
-        pLp.rightMargin = btnGap;
-        ctrlRow.addView(prevBtn, pLp);
-
-        MetroTileView.PressFrame playBtn = new MetroTileView.PressFrame(context);
-        playCircleBg = MetroTileView.createOvalDrawable(appState.accentColor);
-        playBtn.setBackgroundDrawable(playCircleBg);
-        playPauseIcon = new MetroTileView.IconView(context, MetroTileView.IconView.PLAY, Color.BLACK);
-        playBtn.addView(playPauseIcon, new FrameLayout.LayoutParams(playIconSz, playIconSz, Gravity.CENTER));
-        playBtn.setOnClickListener(new OnClickListener() {
+        playIcon = new MetroTileView.IconView(context, MetroTileView.IconView.PLAY,
+                appState.accentTextColor);
+        playBtn = createButton(playIcon, 48f, true, new OnClickListener() {
             @Override
             public void onClick(View v) {
-                appState.togglePlayPause();
+                if (appState.getCurrentSong() == null) {
+                    appState.shuffleAll();
+                } else {
+                    appState.togglePlayPause();
+                }
             }
         });
-        LinearLayout.LayoutParams ppLp = new LinearLayout.LayoutParams(playBtnSz, playBtnSz);
-        ppLp.rightMargin = btnGap;
-        ctrlRow.addView(playBtn, ppLp);
-
-        MetroTileView.PressFrame nextBtn = new MetroTileView.PressFrame(context);
-        nextBtn.addView(new MetroTileView.IconView(context, MetroTileView.IconView.NEXT, Theme.TEXT_PRIMARY),
-                new FrameLayout.LayoutParams(cIcon, cIcon, Gravity.CENTER));
-        nextBtn.setOnClickListener(new OnClickListener() {
+        nextBtn = createButton(new MetroTileView.IconView(context,
+                MetroTileView.IconView.NEXT, Theme.TEXT_PRIMARY), 48f, true, new OnClickListener() {
             @Override
             public void onClick(View v) {
                 appState.skipToNext();
             }
         });
-        LinearLayout.LayoutParams nLp = new LinearLayout.LayoutParams(cBtn, cBtn);
-        nLp.rightMargin = t.dp(16f);
-        ctrlRow.addView(nextBtn, nLp);
 
-        progressView = new DeskClockProgressView(context, t);
-        ctrlRow.addView(progressView, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        infoCol.addView(ctrlRow, clp);
-
-        if (t.screenWidthPx > 0 && t.screenHeightPx > 0) {
-            lastW = t.screenWidthPx;
-            lastH = t.screenHeightPx;
-            applyLayoutForSize(t.screenWidthPx, t.screenHeightPx);
-        }
+        screenReader = isScreenReaderOn();
+        controls = screenReader;
         refresh();
     }
 
+    private MetroTileView.PressFrame createButton(MetroTileView.IconView icon, float iconDp,
+            boolean round, OnClickListener listener) {
+        Theme t = appState.theme;
+        MetroTileView.PressFrame button = new MetroTileView.PressFrame(getContext());
+        if (round) {
+            GradientDrawable bg = MetroTileView.createOvalDrawable(0x8C000000);
+            button.setBackgroundDrawable(bg);
+        }
+        button.addView(icon, new FrameLayout.LayoutParams(t.dp(iconDp), t.dp(iconDp),
+                Gravity.CENTER));
+        button.setOnClickListener(listener);
+        addView(button);
+        return button;
+    }
+
+    /** Side and bottom system bar insets; the disc continues behind them. */
+    public void setInsets(int left, int right, int bottom) {
+        if (left != insetLeft || right != insetRight || bottom != insetBottom) {
+            insetLeft = left;
+            insetRight = right;
+            insetBottom = bottom;
+            requestLayout();
+        }
+    }
+
     public void setScreenActive(boolean active) {
-        this.screenActive = active;
-        handler.removeCallbacks(secondTickRunnable);
-        handler.removeCallbacks(dimRunnable);
+        screenActive = active;
+        handler.removeCallbacks(tickRunnable);
+        handler.removeCallbacks(hideRunnable);
+        swallowing = false;
+        screenReader = isScreenReaderOn();
+        setControls(screenReader);
+        applyBrightness();
         if (active) {
-            digitsView.tickTime();
+            updateDateBattery();
             updateProgress();
-            handler.postDelayed(secondTickRunnable, 1000L);
-            applyDimState(false);
-            scheduleDim();
-        } else {
-            applyDimState(false);
+            scheduleTick();
         }
     }
 
@@ -283,448 +221,249 @@ public final class DeskClockScreenView extends FrameLayout {
         super.onDetachedFromWindow();
     }
 
+    /** Every second while playing (arc and elapsed time), otherwise at the next minute. */
+    private void scheduleTick() {
+        handler.removeCallbacks(tickRunnable);
+        if (!screenActive) return;
+        long delay = 60000L - (System.currentTimeMillis() % 60000L) + 20L;
+        if (appState.isPlaying()) delay = Math.min(delay, 1000L);
+        handler.postDelayed(tickRunnable, delay);
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getAction() == MotionEvent.ACTION_UP) {
-            if (isHudDimmed) {
-                applyDimState(false);
-            }
-            scheduleDim();
+        int action = ev.getAction() & MotionEvent.ACTION_MASK;
+        boolean end = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
+        if (action == MotionEvent.ACTION_DOWN) {
+            handler.removeCallbacks(hideRunnable);
+            // The touch that reveals the controls does nothing else.
+            swallowing = !controls;
+            if (swallowing) setControls(true);
         }
-        return super.dispatchTouchEvent(ev);
+        if (!swallowing) super.dispatchTouchEvent(ev);
+        if (end) {
+            swallowing = false;
+            hideLater();
+        }
+        return true;
     }
 
-    private void scheduleDim() {
-        handler.removeCallbacks(dimRunnable);
-        if (screenActive) {
-            handler.postDelayed(dimRunnable, 4000L);
-        }
+    private void hideLater() {
+        handler.removeCallbacks(hideRunnable);
+        if (screenActive && !screenReader) handler.postDelayed(hideRunnable, HIDE_DELAY_MS);
     }
 
-    private void applyDimState(boolean dimmed) {
-        this.isHudDimmed = dimmed;
-        digitsView.setDimmed(dimmed);
-        int textAlphaColor = dimmed ? 0x45AAAAAA : 0xADFFFFFF;
-        dateView.setTextColor(dimmed ? Theme.withAlpha(appState.accentColor, 100) : appState.accentColor);
-        modelView.setTextColor(dimmed ? 0x28FFFFFF : 0x61FFFFFF);
-        batteryView.setTextColor(appState.isCharging
-                ? Theme.withAlpha(appState.accentColor, dimmed ? 100 : 255)
-                : (dimmed ? 0x40FFFFFF : 0x8CFFFFFF));
-        trackTitleView.setTextColor(dimmed ? 0x60FFFFFF : Theme.TEXT_PRIMARY);
-        trackArtistView.setTextColor(textAlphaColor);
-        progressView.setDimmed(dimmed);
+    private void setControls(boolean visible) {
+        controls = visible;
+        applyVisibility();
+        updateProgress();
+        requestLayout();
+    }
 
+    private void applyVisibility() {
+        int shown = controls ? VISIBLE : GONE;
+        int skip = controls && appState.getCurrentSong() != null ? VISIBLE : GONE;
+        backBtn.setVisibility(shown);
+        moonBtn.setVisibility(shown);
+        playBtn.setVisibility(shown);
+        titleHit.setVisibility(shown);
+        prevBtn.setVisibility(skip);
+        nextBtn.setVisibility(skip);
+    }
+
+    /** Colors, background and brightness for day or night. */
+    private void applyMode() {
+        boolean playing = appState.isPlaying();
+        int dim = 0x4DFFFFFF;
+        setBackgroundColor(night ? 0xFF000000 : 0);
+        discView.setVisibility(night ? GONE : VISIBLE);
+        faceView.setColors(
+                night ? dim : appState.accentTextColor,
+                night ? dim : (appState.isCharging ? appState.accentTextColor : 0x8CFFFFFF),
+                night ? 0x73FFFFFF : 0xF5FFFFFF,
+                night ? dim : Theme.TEXT_PRIMARY,
+                night ? dim : 0xA6FFFFFF,
+                night ? dim : 0x99FFFFFF);
+        arcView.setColors(
+                night ? Theme.withAlpha(appState.accentColor, 0x73)
+                        : (playing ? appState.accentColor : 0x59FFFFFF),
+                night ? 0x12FFFFFF : 0x24FFFFFF);
+        moonIcon.setIconColor(night ? appState.accentTextColor : Theme.TEXT_PRIMARY);
+        playIcon.setIconColor(appState.accentTextColor);
+        applyBrightness();
+    }
+
+    private void applyBrightness() {
         Context ctx = getContext();
-        if (ctx instanceof Activity) {
-            Window window = ((Activity) ctx).getWindow();
-            if (window != null) {
-                WindowManager.LayoutParams lp = window.getAttributes();
-                float target = dimmed ? 0.15f : -1f;
-                if (Math.abs(lp.screenBrightness - target) > 0.01f) {
-                    lp.screenBrightness = target;
-                    window.setAttributes(lp);
-                }
-            }
+        if (!(ctx instanceof Activity)) return;
+        Window window = ((Activity) ctx).getWindow();
+        if (window == null) return;
+        WindowManager.LayoutParams lp = window.getAttributes();
+        float target = screenActive && night ? NIGHT_BRIGHTNESS : -1f;
+        if (Math.abs(lp.screenBrightness - target) > 0.01f) {
+            lp.screenBrightness = target;
+            window.setAttributes(lp);
         }
     }
 
-    @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int w = MeasureSpec.getSize(widthMeasureSpec);
-        int h = MeasureSpec.getSize(heightMeasureSpec);
-        if (w > 0 && h > 0 && (w != lastW || h != lastH)) {
-            lastW = w;
-            lastH = h;
-            applyLayoutForSize(w, h);
-        }
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-    }
-
-    private void applyLayoutForSize(int w, int h) {
-        if (w <= 0 || h <= 0) return;
-        Theme t = appState.theme;
-        boolean landscape = w > h;
-        digitsView.setLandscapeMode(landscape);
-        discView.setHalfPeekBottom(false);
-        discView.setHalfPeekRight(false);
-
-        LayoutParams dlp = (LayoutParams) discView.getLayoutParams();
-        LayoutParams ilp = (LayoutParams) infoCol.getLayoutParams();
-        int orientKey = landscape ? 1 : 0;
-
-        if (landscape) {
-            int discSize = Math.max(t.dp(180f), Math.round(h * 1.06f));
-            discView.setPreferredArtPx(Math.min(512, discSize));
-            dlp.width = discSize;
-            dlp.height = discSize;
-            dlp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-            dlp.rightMargin = -Math.round(discSize * 0.30f);
-            dlp.bottomMargin = 0;
-
-            if (lastScrimOrientation != orientKey) {
-                lastScrimOrientation = orientKey;
-                scrimView.setBackgroundDrawable(new GradientDrawable(
-                        GradientDrawable.Orientation.LEFT_RIGHT,
-                        new int[]{0xEB000000, 0xC7000000, 0x2E000000}));
-            }
-
-            int padL = t.dp(32f);
-            int padT = t.statusBarHeightPx + t.dp(14f);
-            int padR = t.pageMarginPx;
-            int padB = t.dp(18f);
-            if (infoCol.getPaddingLeft() != padL || infoCol.getPaddingTop() != padT
-                    || infoCol.getPaddingRight() != padR || infoCol.getPaddingBottom() != padB) {
-                infoCol.setPadding(padL, padT, padR, padB);
-            }
-            ilp.width = Math.round(w * 0.65f);
-            ilp.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            ilp.gravity = Gravity.LEFT;
-        } else {
-            int discSize = Math.max(t.dp(160f), Math.round(Math.min(w * 1.02f, h * 0.56f)));
-            discView.setPreferredArtPx(Math.min(512, discSize));
-            dlp.width = discSize;
-            dlp.height = discSize;
-            dlp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-            dlp.rightMargin = 0;
-            dlp.bottomMargin = -Math.round(discSize * 0.46f);
-
-            if (lastScrimOrientation != orientKey) {
-                lastScrimOrientation = orientKey;
-                scrimView.setBackgroundDrawable(new GradientDrawable(
-                        GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[]{0xEB000000, 0xCC000000, 0x33000000}));
-            }
-
-            int padL = t.pageMarginPx;
-            int padT = t.statusBarHeightPx + t.dp(14f);
-            int padR = t.pageMarginPx;
-            int padB = Math.round(discSize * 0.54f) + t.dp(12f);
-            if (infoCol.getPaddingLeft() != padL || infoCol.getPaddingTop() != padT
-                    || infoCol.getPaddingRight() != padR || infoCol.getPaddingBottom() != padB) {
-                infoCol.setPadding(padL, padT, padR, padB);
-            }
-            ilp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            ilp.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            ilp.gravity = -1;
-        }
+    private boolean isScreenReaderOn() {
+        AccessibilityManager am = (AccessibilityManager)
+                getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+        if (am == null || !am.isEnabled()) return false;
+        return Build.VERSION.SDK_INT < 14 || Api14ScreenReader.isTouchExploring(am);
     }
 
     public void refresh() {
-        digitsView.setAccentColor(appState.accentColor);
-        playCircleBg.setColor(appState.accentColor);
-        watermarkView.setTextColor(Theme.withAlpha(appState.accentColor, 20));
-        progressView.setAccentColor(appState.accentColor);
-        updateDateBattery();
-
         Song song = appState.getCurrentSong();
         boolean playing = appState.isPlaying();
         if (song != null) {
-            String wm = (song.artist != null && song.artist.trim().length() > 0)
-                    ? song.artist.toUpperCase(Locale.US) : "MATAOTO";
-            watermarkView.setText(wm);
-            trackTitleView.setText(song.title);
-            String sub = (song.album != null && song.album.length() > 0)
-                    ? (song.artist + " \u2014 " + song.album) : song.artist;
-            trackArtistView.setText(sub);
-            discView.bind(song.artworkUri, song.title, appState.accentColor, playing,
+            title = song.title != null ? song.title : "";
+            artist = song.artist != null ? song.artist : "";
+            // No letter on the disc: the title is already large, and the hub would cover it.
+            discView.bind(song.artworkUri, "", appState.accentColor, playing,
                     appState.discRotationEnabled, appState.imageLoader);
         } else {
-            watermarkView.setText("MATAOTO");
-            trackTitleView.setText(appState.strings.nothingPlaying);
-            trackArtistView.setText("");
-            discView.bind(null, "MATAOTO", appState.accentColor, false, false, appState.imageLoader);
+            title = appState.strings.nothingPlaying;
+            artist = "";
+            discView.bind(null, "", appState.accentColor, false, false, appState.imageLoader);
         }
-        playPauseIcon.setIcon(playing ? MetroTileView.IconView.PAUSE : MetroTileView.IconView.PLAY);
-        playPauseIcon.setIconColor(Color.BLACK);
+        playIcon.setIcon(playing ? MetroTileView.IconView.PAUSE : MetroTileView.IconView.PLAY);
+        backBtn.setContentDescription(appState.strings.back);
+        moonBtn.setContentDescription(appState.strings.nightMode);
+        prevBtn.setContentDescription(appState.strings.previousTrack);
+        nextBtn.setContentDescription(appState.strings.nextTrack);
+        playBtn.setContentDescription(playing ? appState.strings.pause : appState.strings.play);
+        applyVisibility();
+        applyMode();
+        updateDateBattery();
         updateProgress();
+        scheduleTick();
     }
 
+    /** Moves the arc, and the elapsed time while the controls are shown. */
     public void updateProgress() {
         long dur = Math.max(0L, appState.getDurationMs());
         long pos = Math.max(0L, appState.getCurrentPositionMs());
         if (dur > 0L && pos > dur) pos = dur;
-        progressView.update(pos, dur);
+        boolean hasSong = appState.getCurrentSong() != null;
+        arcView.setFraction(hasSong && dur > 0L ? (float) pos / dur : 0f);
+        if (controls) faceView.setTime(pos / 1000L, hasSong ? dur / 1000L : -1L);
     }
 
+    /** Brings the clock, date and battery up to date and shifts the picture once a minute. */
     public void updateDateBattery() {
-        Calendar cal = Calendar.getInstance();
-        String dateStr;
-        if (appState.strings != null && appState.strings.isJapanese) {
-            dateStr = new SimpleDateFormat("yyyy.MM.dd EEEE", Locale.JAPANESE).format(cal.getTime());
+        long now = System.currentTimeMillis();
+        shownMinute = now / 60000L;
+        cal.setTimeZone(TimeZone.getDefault());
+        cal.setTimeInMillis(now);
+        boolean is24 = DateFormat.is24HourFormat(getContext());
+        int hour = cal.get(is24 ? Calendar.HOUR_OF_DAY : Calendar.HOUR);
+        if (!is24 && hour == 0) hour = 12;
+        int minute = cal.get(Calendar.MINUTE);
+        clock = hour + (minute < 10 ? ":0" : ":") + minute;
+        ampm = is24 ? "" : (cal.get(Calendar.AM_PM) == Calendar.PM ? "PM" : "AM");
+        if (appState.strings.isJapanese) {
+            date = new SimpleDateFormat("yyyy.MM.dd EEEE", Locale.JAPANESE).format(cal.getTime());
         } else {
-            dateStr = new SimpleDateFormat("EEEE, MMMM d", Locale.ENGLISH)
+            date = new SimpleDateFormat("EEEE, MMMM d", Locale.ENGLISH)
                     .format(cal.getTime()).toUpperCase(Locale.US);
         }
-        dateView.setText(dateStr);
-        dateView.setTextColor(isHudDimmed ? Theme.withAlpha(appState.accentColor, 100) : appState.accentColor);
+        battery = appState.batteryLevel >= 0 ? appState.batteryLevel + "%" : "";
 
-        if (appState.showDeviceInfo && Build.MODEL != null && Build.MODEL.length() > 0) {
-            modelView.setVisibility(VISIBLE);
-            modelView.setText(Build.MODEL + "  \u00B7  ");
-            modelView.setTextColor(isHudDimmed ? 0x28FFFFFF : 0x61FFFFFF);
-        } else {
-            modelView.setVisibility(GONE);
+        faceView.setTexts(date, battery, clock, ampm, title, artist);
+        faceView.setContentDescription(clock + " " + ampm + ", " + date + ", " + battery);
+        titleHit.setContentDescription(
+                appState.strings.openNowPlaying + ", " + title + ", " + artist);
+        applyMode();
+
+        float density = appState.theme.density;
+        int step = (int) (shownMinute % SHIFT_X.length);
+        scrollTo(Math.round(SHIFT_X[step] * density), Math.round(SHIFT_Y[step] * density));
+        requestLayout();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        int width = MeasureSpec.getSize(widthMeasureSpec);
+        int height = MeasureSpec.getSize(heightMeasureSpec);
+        setMeasuredDimension(width, height);
+        int w = width - insetLeft - insetRight;
+        int h = height - insetBottom;
+        if (w <= 0 || h <= 0) return;
+
+        Theme t = appState.theme;
+        String longest = "";
+        if (appState.getCurrentSong() != null) {
+            String d = TracksPageView.formatDuration(appState.getDurationMs());
+            longest = d + " / " + d;
         }
+        faceView.layoutText(t, insetLeft, w, h, controls, longest);
+        DeskGeometry.Out g = faceView.geometry();
 
-        if (appState.batteryLevel >= 0) {
-            batteryView.setVisibility(VISIBLE);
-            batteryView.setText(appState.batteryLevel + (appState.isCharging ? "% CHG" : "%"));
-            batteryView.setTextColor(appState.isCharging
-                    ? Theme.withAlpha(appState.accentColor, isHudDimmed ? 100 : 255)
-                    : (isHudDimmed ? 0x40FFFFFF : 0x8CFFFFFF));
+        measureExactly(faceView, width, height);
+        measureExactly(arcView, width, height);
+        int d = Math.round(g.d);
+        measureExactly(discView, d, d);
+        measureExactly(titleHit, Math.round(g.textWidth), Math.round(g.artistBottom - g.titleTop));
+        measureExactly(backBtn, t.dp(40f), t.dp(40f));
+        measureExactly(moonBtn, t.dp(40f), t.dp(40f));
+        measureExactly(prevBtn, t.dp(64f), t.dp(64f));
+        measureExactly(playBtn, t.dp(64f), t.dp(64f));
+        measureExactly(nextBtn, t.dp(64f), t.dp(64f));
+    }
+
+    private static void measureExactly(View v, int w, int h) {
+        v.measure(MeasureSpec.makeMeasureSpec(Math.max(0, w), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(Math.max(0, h), MeasureSpec.EXACTLY));
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        int width = right - left;
+        int height = bottom - top;
+        float w = width - insetLeft - insetRight;
+        float h = height - insetBottom;
+        if (w <= 0 || h <= 0) return;
+
+        Theme t = appState.theme;
+        DeskGeometry.Out g = faceView.geometry();
+        float x0 = insetLeft;
+
+        faceView.layout(0, 0, width, height);
+        arcView.layout(0, 0, width, height);
+        arcView.setArc(x0 + g.cx, g.cy, g.r, g.landscape ? 180f : 270f, g.halfAngle);
+        place(discView, x0 + g.cx, g.cy);
+        place(titleHit, x0 + t.pageMarginPx + titleHit.getMeasuredWidth() * 0.5f,
+                g.titleTop + titleHit.getMeasuredHeight() * 0.5f);
+
+        float half = t.dpF(20f);
+        float rowY = Math.max(half, (g.dateTop + g.dateBottom) * 0.5f);
+        place(backBtn, x0 + t.pageMarginPx - t.dpF(10f) + half, rowY);
+        // In landscape the top right corner belongs to the previous button.
+        place(moonBtn, x0 + (g.landscape ? g.dateRight : w - t.dpF(4f)) - half, rowY);
+
+        if (g.landscape) {
+            // The disc centre is near the right edge, so the buttons form a column.
+            float x = x0 + g.cx;
+            // Clear of the disc hub (radius 0.1375d), but never off the screen.
+            float gap = Math.min(0.1375f * g.d + t.dpF(38f), h * 0.5f - t.dpF(34f));
+            place(playBtn, x, g.cy);
+            place(prevBtn, x, g.cy - gap);
+            place(nextBtn, x, g.cy + gap);
         } else {
-            batteryView.setVisibility(GONE);
+            float y = Math.min(g.cy, h - t.dpF(40f));
+            float gap = Math.max(t.dpF(80f), 0.32f * w);
+            place(playBtn, x0 + g.cx, y);
+            place(prevBtn, x0 + g.cx - gap, y);
+            place(nextBtn, x0 + g.cx + gap, y);
         }
     }
 
-    /** Thin 2dp progress track + MM:SS / MM:SS counter matching DeskClockProgressLine. */
-    private static final class DeskClockProgressView extends LinearLayout {
-        private final View trackBg;
-        private final View fillView;
-        private final TextView timeLabel;
-        private int accentColor = Theme.DEFAULT_ACCENT;
-        private boolean dimmed = false;
-        private long lastPosSec = -1L;
-        private long lastDurSec = -1L;
-
-        DeskClockProgressView(Context context, Theme theme) {
-            super(context);
-            setOrientation(VERTICAL);
-
-            int trackH = Math.max(2, theme.dp(2f));
-            FrameLayout barBox = new FrameLayout(context);
-            trackBg = new View(context);
-            trackBg.setBackgroundColor(0x29FFFFFF);
-            barBox.addView(trackBg, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, trackH));
-
-            fillView = new View(context);
-            fillView.setBackgroundColor(accentColor);
-            barBox.addView(fillView, new FrameLayout.LayoutParams(0, trackH));
-            addView(barBox, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, trackH));
-
-            timeLabel = new TextView(context);
-            timeLabel.setTypeface(theme.regularFont);
-            timeLabel.setTextColor(0x80FFFFFF);
-            timeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-            timeLabel.setSingleLine(true);
-            LayoutParams tlp = new LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            tlp.topMargin = theme.dp(4f);
-            addView(timeLabel, tlp);
-        }
-
-        void setAccentColor(int color) {
-            this.accentColor = color;
-            fillView.setBackgroundColor(Theme.withAlpha(color, dimmed ? 100 : 255));
-        }
-
-        void setDimmed(boolean dimmed) {
-            if (this.dimmed != dimmed) {
-                this.dimmed = dimmed;
-                fillView.setBackgroundColor(Theme.withAlpha(accentColor, dimmed ? 100 : 255));
-                trackBg.setBackgroundColor(dimmed ? 0x14FFFFFF : 0x29FFFFFF);
-                timeLabel.setTextColor(dimmed ? 0x38FFFFFF : 0x80FFFFFF);
-            }
-        }
-
-        void update(long posMs, long durMs) {
-            int barW = trackBg.getWidth();
-            float frac = durMs > 0L ? Math.max(0f, Math.min(1f, (float) posMs / durMs)) : 0f;
-            if (barW > 0) {
-                int targetW = Math.round(barW * frac);
-                ViewGroup.LayoutParams lp = fillView.getLayoutParams();
-                if (lp.width != targetW) {
-                    lp.width = targetW;
-                    fillView.setLayoutParams(lp);
-                }
-            }
-            long posSec = posMs / 1000L;
-            long durSec = durMs / 1000L;
-            if (posSec != lastPosSec || durSec != lastDurSec) {
-                lastPosSec = posSec;
-                lastDurSec = durSec;
-                timeLabel.setText(TracksPageView.formatDuration(posMs)
-                        + " / " + TracksPageView.formatDuration(durMs));
-            }
-        }
-    }
-
-    /**
-     * Zero-allocation Canvas clock: stacked HH / mm in Portrait, single-line H:mm in Landscape,
-     * with accent :ss and dirty-rect invalidation for seconds.
-     */
-    public static final class DeskClockDigitsView extends View {
-        private final Paint hourPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint minPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint secPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint ampmPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        private final Calendar cal = Calendar.getInstance();
-        private final char[] hourChars = new char[2];
-        private final char[] minChars = new char[2];
-        private final char[] inlineChars = new char[5];
-        private int inlineLen = 5;
-        private final char[] secChars = new char[3];
-        private final char[] ampmChars = new char[2];
-        private final Rect secDirtyRect = new Rect();
-
-        private int lastMin = -1;
-        private int lastHour = -1;
-        private int lastSec = -1;
-        private int accentColor = Theme.DEFAULT_ACCENT;
-        private boolean isLandscape = false;
-        private boolean dimmed = false;
-        private final Theme theme;
-
-        public DeskClockDigitsView(Context context, Theme theme) {
-            super(context);
-            this.theme = theme;
-            hourPaint.setTypeface(theme.lightFont);
-            minPaint.setTypeface(theme.lightFont);
-            secPaint.setTypeface(theme.lightFont);
-            ampmPaint.setTypeface(theme.regularFont);
-            updatePaintColors();
-        }
-
-        public void setAccentColor(int color) {
-            this.accentColor = color;
-            updatePaintColors();
-            invalidate();
-        }
-
-        public void setDimmed(boolean dimmed) {
-            if (this.dimmed != dimmed) {
-                this.dimmed = dimmed;
-                updatePaintColors();
-                invalidate();
-            }
-        }
-
-        public void setLandscapeMode(boolean landscape) {
-            if (this.isLandscape != landscape) {
-                this.isLandscape = landscape;
-                requestLayout();
-                invalidate();
-            }
-        }
-
-        private void updatePaintColors() {
-            int digitAlpha = dimmed ? 90 : 245;
-            int secAlpha = dimmed ? 100 : 255;
-            hourPaint.setColor(Theme.withAlpha(0xFFFFFFFF, digitAlpha));
-            minPaint.setColor(Theme.withAlpha(0xFFFFFFFF, digitAlpha));
-            secPaint.setColor(Theme.withAlpha(accentColor, secAlpha));
-            ampmPaint.setColor(Theme.withAlpha(Theme.TEXT_MUTED, dimmed ? 70 : 220));
-        }
-
-        public void tickTime() {
-            cal.setTimeInMillis(System.currentTimeMillis());
-            boolean is24 = DateFormat.is24HourFormat(getContext());
-            int rawHour = cal.get(is24 ? Calendar.HOUR_OF_DAY : Calendar.HOUR);
-            if (!is24 && rawHour == 0) rawHour = 12;
-            int min = cal.get(Calendar.MINUTE);
-            int sec = cal.get(Calendar.SECOND);
-
-            hourChars[0] = (char) ('0' + (rawHour / 10));
-            hourChars[1] = (char) ('0' + (rawHour % 10));
-            minChars[0] = (char) ('0' + (min / 10));
-            minChars[1] = (char) ('0' + (min % 10));
-
-            int idx = 0;
-            if (is24 || rawHour >= 10) {
-                inlineChars[idx++] = (char) ('0' + (rawHour / 10));
-            }
-            inlineChars[idx++] = (char) ('0' + (rawHour % 10));
-            inlineChars[idx++] = ':';
-            inlineChars[idx++] = minChars[0];
-            inlineChars[idx++] = minChars[1];
-            inlineLen = idx;
-
-            secChars[0] = ':';
-            secChars[1] = (char) ('0' + (sec / 10));
-            secChars[2] = (char) ('0' + (sec % 10));
-            if (is24) {
-                ampmChars[0] = ' ';
-                ampmChars[1] = ' ';
-            } else {
-                boolean pm = cal.get(Calendar.AM_PM) == Calendar.PM;
-                ampmChars[0] = pm ? 'P' : 'A';
-                ampmChars[1] = 'M';
-            }
-
-            if (rawHour != lastHour || min != lastMin) {
-                lastHour = rawHour;
-                lastMin = min;
-                lastSec = sec;
-                invalidate();
-            } else if (sec != lastSec) {
-                lastSec = sec;
-                if (!secDirtyRect.isEmpty()) {
-                    invalidate(secDirtyRect);
-                } else {
-                    invalidate();
-                }
-            }
-        }
-
-        @Override
-        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            int w = MeasureSpec.getSize(widthMeasureSpec);
-            float baseSp = isLandscape
-                    ? (theme.isCompact ? 62f : 84f)
-                    : (theme.isCompact ? 70f : 96f);
-            float bigPx = theme.spF(baseSp);
-            hourPaint.setTextSize(bigPx);
-            minPaint.setTextSize(bigPx);
-            secPaint.setTextSize(bigPx * (isLandscape ? 0.32f : 0.34f));
-            ampmPaint.setTextSize(theme.spF(13f));
-
-            int desiredH = Math.round(bigPx * (isLandscape ? 1.05f : 1.88f));
-            setMeasuredDimension(w, resolveSize(desiredH, heightMeasureSpec));
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float bigPx = hourPaint.getTextSize();
-            if (isLandscape) {
-                float yBase = bigPx * 0.90f;
-                canvas.drawText(inlineChars, 0, inlineLen, 0f, yBase, hourPaint);
-                float tEnd = hourPaint.measureText(inlineChars, 0, inlineLen);
-                float secX = tEnd + theme.dpF(6f);
-                canvas.drawText(secChars, 0, 3, secX, yBase, secPaint);
-
-                float secW = secPaint.measureText(secChars, 0, 3);
-                if (ampmChars[0] != ' ') {
-                    canvas.drawText(ampmChars, 0, 2, secX + secW + theme.dpF(6f), yBase - secPaint.getTextSize() * 1.15f, ampmPaint);
-                }
-                secDirtyRect.set(
-                        Math.max(0, (int) (secX - 4)),
-                        Math.max(0, (int) (yBase - secPaint.getTextSize())),
-                        Math.min(getWidth(), (int) (secX + secW + 6)),
-                        Math.min(getHeight(), (int) (yBase + 8)));
-            } else {
-                float yHour = bigPx * 0.86f;
-                float yMin = bigPx * 1.72f;
-
-                canvas.drawText(hourChars, 0, 2, 0f, yHour, hourPaint);
-                float hEnd = hourPaint.measureText(hourChars, 0, 2);
-                if (ampmChars[0] != ' ') {
-                    canvas.drawText(ampmChars, 0, 2, hEnd + theme.dpF(6f), yHour, ampmPaint);
-                }
-
-                canvas.drawText(minChars, 0, 2, 0f, yMin, minPaint);
-                float mEnd = minPaint.measureText(minChars, 0, 2);
-                float secX = mEnd + theme.dpF(6f);
-                canvas.drawText(secChars, 0, 3, secX, yMin, secPaint);
-
-                float secW = secPaint.measureText(secChars, 0, 3);
-                secDirtyRect.set(
-                        Math.max(0, (int) (secX - 4)),
-                        Math.max(0, (int) (yMin - secPaint.getTextSize())),
-                        Math.min(getWidth(), (int) (secX + secW + 6)),
-                        Math.min(getHeight(), (int) (yMin + 8)));
-            }
-        }
+    private static void place(View v, float cx, float cy) {
+        int w = v.getMeasuredWidth();
+        int h = v.getMeasuredHeight();
+        int l = Math.round(cx - w * 0.5f);
+        int t = Math.round(cy - h * 0.5f);
+        v.layout(l, t, l + w, t + h);
     }
 }
