@@ -861,8 +861,11 @@ public final class PlaybackService extends Service {
                 PendingIntent contentIntent,
                 int piFlags
         ) {
+            // Android 5.0 and newer draw only the shape of this icon, so the app icon would be a blank square.
+            int smallIcon = Build.VERSION.SDK_INT >= 21
+                    ? R.drawable.ic_stat_mataotolite : R.drawable.ic_launcher;
             Notification.Builder b = new Notification.Builder(context)
-                    .setSmallIcon(R.drawable.ic_launcher)
+                    .setSmallIcon(smallIcon)
                     .setContentTitle(title)
                     .setContentText(artist)
                     .setOngoing(playing)
