@@ -65,6 +65,9 @@ public final class Theme {
     public int miniPlayerDiscPx;
     public int miniPlayerBandPx;
     public int miniPlayerOverhangPx;
+    public final int miniPlayerMarginPx;
+    public final int miniPlayerTextInsetPx;
+    public final int miniPlayerBottomGapPx;
     public final int statusBarHeightPx;
 
     public final Typeface lightFont;
@@ -97,6 +100,9 @@ public final class Theme {
         this.startLinkGapPx = dp(isCompact ? 10f : 14f);
         this.wideTileRatio = isCompact ? 2.8f : 2.4f;
         this.miniPlayerHeightPx = dp(isCompact ? 50f : 60f);
+        this.miniPlayerMarginPx = dp(isCompact ? 10f : 16f);
+        this.miniPlayerTextInsetPx = dp(isCompact ? 16f : 18f);
+        this.miniPlayerBottomGapPx = dp(12f);
         applyMiniPlayerDiscSize(MINI_DISC_DEFAULT_STEP);
         this.statusBarHeightPx = Build.VERSION.SDK_INT >= 19 ? readStatusBarHeight(context.getResources()) : 0;
 
@@ -107,15 +113,17 @@ public final class Theme {
 
     public void applyMiniPlayerDiscSize(int step) {
         int i = Math.max(0, Math.min(MINI_DISC_DP.length - 1, step));
-        // Width left for the disc: screen - page margin - 4 gap - 96 buttons (2 x 48)
-        // - 110 kept for the title. The disc takes 0.9d from the right edge.
+        // Width left for the disc: screen - capsule margin - text inset - 4 gap
+        // - 96 buttons (2 x 48) - 110 kept for the title. The disc takes 0.9d from the right edge.
         float maxDp = Math.max(48f,
-                (screenWidthPx / density - pageMarginPx / density - 4f - 96f - 110f) / 0.9f);
+                (screenWidthPx / density - (miniPlayerMarginPx + miniPlayerTextInsetPx) / density
+                        - 4f - 96f - 110f) / 0.9f);
         float discDp = Math.min(MINI_DISC_DP[i], maxDp);
         this.miniPlayerDiscPx = dp(discDp);
         this.miniPlayerBandPx = dp(64f);
         this.miniPlayerOverhangPx = Math.round(miniPlayerDiscPx * 0.1f);
-        this.miniPlayerClearancePx = miniPlayerBandPx + miniPlayerOverhangPx + dp(16f);
+        this.miniPlayerClearancePx = miniPlayerBandPx + miniPlayerOverhangPx
+                + miniPlayerBottomGapPx + dp(16f);
     }
 
     public void setAccent(int color) {

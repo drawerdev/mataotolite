@@ -3,6 +3,7 @@ package io.github.drawerdev.musicplayer.lite.ui.widget;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -25,8 +26,8 @@ import io.github.drawerdev.musicplayer.lite.ui.AppState;
 import io.github.drawerdev.musicplayer.lite.ui.Theme;
 
 /**
- * Full-width bottom bar with a disc peeking out above it. Tap the bar to open now playing,
- * fling it sideways for the previous or next track.
+ * Floating bottom capsule with a disc peeking out above it and cut off at the screen edge.
+ * Tap the capsule to open now playing, fling it sideways for the previous or next track.
  */
 public final class MiniPlayerBar extends ViewGroup {
 
@@ -38,6 +39,7 @@ public final class MiniPlayerBar extends ViewGroup {
     private final Callbacks callbacks;
 
     private final View bandView;
+    private final GradientDrawable bandBg;
     private final ProgressLine progressLine;
     private final TextColumn textColumn;
     private final TextView titleView;
@@ -72,7 +74,11 @@ public final class MiniPlayerBar extends ViewGroup {
         this.minFlingVelocity = vc.getScaledMinimumFlingVelocity() * 3;
 
         bandView = new View(context);
-        bandView.setBackgroundColor(Theme.BAND_BG);
+        bandBg = new GradientDrawable();
+        bandBg.setCornerRadius(theme.dp(28f));
+        bandBg.setColor(Theme.withAlpha(Theme.BAND_BG, 0xEB));
+        bandBg.setStroke(Math.max(1, theme.dp(1f)), 0x2EFFFFFF);
+        bandView.setBackgroundDrawable(bandBg);
         addView(bandView);
 
         textColumn = new TextColumn(context);
@@ -149,7 +155,7 @@ public final class MiniPlayerBar extends ViewGroup {
         return button;
     }
 
-    /** Navigation bar insets; the band still spans the whole width and runs behind the bar. */
+    /** Navigation bar insets; the capsule stays inside them, only the disc meets the right one. */
     public void setInsets(int left, int right, int bottom) {
         if (left == insetLeft && right == insetRight && bottom == insetBottom) return;
         insetLeft = left;
@@ -165,15 +171,19 @@ public final class MiniPlayerBar extends ViewGroup {
         int band = theme.miniPlayerBandPx;
         int disc = theme.miniPlayerDiscPx;
         int button = theme.dp(48f);
-        int textWidth = Math.max(0, playLeft(width) - theme.dp(4f) - insetLeft - theme.pageMarginPx);
+        int textWidth = Math.max(0, playLeft(width) - theme.dp(4f) - textLeft());
+        int bandWidth = Math.max(0,
+                width - insetLeft - insetRight - theme.miniPlayerMarginPx * 2);
 
-        measureExactly(bandView, width, band + insetBottom);
+        measureExactly(bandView, bandWidth, band);
         measureExactly(textColumn, textWidth, band);
         measureExactly(playBtn, button, button);
         measureExactly(nextBtn, button, button);
-        measureExactly(progressLine, width, theme.dp(2f));
+        measureExactly(progressLine, Math.max(0, progressRight(width) - progressLeft()),
+                theme.dp(2f));
         measureExactly(discView, disc, disc);
-        setMeasuredDimension(width, theme.miniPlayerOverhangPx + band + insetBottom);
+        setMeasuredDimension(width, theme.miniPlayerOverhangPx + band
+                + theme.miniPlayerBottomGapPx + insetBottom);
     }
 
     private static void measureExactly(View child, int width, int height) {
@@ -189,14 +199,32 @@ public final class MiniPlayerBar extends ViewGroup {
         return discLeft(width) - appState.theme.dp(48f) * 2;
     }
 
+    private int bandLeft() {
+        return insetLeft + appState.theme.miniPlayerMarginPx;
+    }
+
+    private int textLeft() {
+        return bandLeft() + appState.theme.miniPlayerTextInsetPx;
+    }
+
+    /** Past the rounded corner. */
+    private int progressLeft() {
+        return bandLeft() + appState.theme.dp(28f);
+    }
+
+    /** Where the disc's edge crosses the top of the capsule. */
+    private int progressRight(int width) {
+        return discLeft(width) + Math.round(appState.theme.miniPlayerDiscPx * 0.2f);
+    }
+
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         Theme theme = appState.theme;
         int width = r - l;
         int top = theme.miniPlayerOverhangPx;
-        place(bandView, 0, top);
-        place(progressLine, 0, top);
-        place(textColumn, insetLeft + theme.pageMarginPx, top);
+        place(bandView, bandLeft(), top);
+        place(progressLine, progressLeft(), top);
+        place(textColumn, textLeft(), top);
         int buttonTop = top + (theme.miniPlayerBandPx - theme.dp(48f)) / 2;
         place(playBtn, playLeft(width), buttonTop);
         place(nextBtn, playLeft(width) + theme.dp(48f), buttonTop);
@@ -207,9 +235,10 @@ public final class MiniPlayerBar extends ViewGroup {
         child.layout(left, top, left + child.getMeasuredWidth(), top + child.getMeasuredHeight());
     }
 
-    private boolean inBand(float y) {
+    /** The disc covers the right margin, so only the left one is excluded. */
+    private boolean inBand(float x, float y) {
         int top = appState.theme.miniPlayerOverhangPx;
-        return y >= top && y < top + appState.theme.miniPlayerBandPx;
+        return x >= bandView.getLeft() && y >= top && y < top + appState.theme.miniPlayerBandPx;
     }
 
     @Override
@@ -231,7 +260,7 @@ public final class MiniPlayerBar extends ViewGroup {
             case MotionEvent.ACTION_DOWN:
                 // The overhang above the band belongs to the list behind.
                 if (event.getY() < appState.theme.miniPlayerOverhangPx) return false;
-                setBandPressed(inBand(event.getY()));
+                setBandPressed(inBand(event.getX(), event.getY()));
                 return true;
             case MotionEvent.ACTION_MOVE:
                 if (dragging) {
@@ -239,7 +268,7 @@ public final class MiniPlayerBar extends ViewGroup {
                     follow(event.getX() - downX);
                 } else {
                     trackMove(event);
-                    if (!inBand(event.getY())) setBandPressed(false);
+                    if (!inBand(event.getX(), event.getY())) setBandPressed(false);
                 }
                 return true;
             case MotionEvent.ACTION_UP:
@@ -262,7 +291,7 @@ public final class MiniPlayerBar extends ViewGroup {
         endGesture();
         downX = event.getX();
         downY = event.getY();
-        tracking = inBand(downY);
+        tracking = inBand(downX, downY);
         if (tracking) {
             velocity = VelocityTracker.obtain();
             velocity.addMovement(event);
@@ -326,7 +355,8 @@ public final class MiniPlayerBar extends ViewGroup {
     private void setBandPressed(boolean pressed) {
         if (bandPressed == pressed) return;
         bandPressed = pressed;
-        bandView.setBackgroundColor(pressed ? Theme.BAND_PRESSED_BG : Theme.BAND_BG);
+        bandBg.setColor(Theme.withAlpha(pressed ? Theme.BAND_PRESSED_BG : Theme.BAND_BG, 0xEB));
+        bandView.invalidate();
     }
 
     @Override
