@@ -1,0 +1,8 @@
+* New mini player: a disc peeks out of the corner, in four sizes.
+* New desk screen.
+* The disc spins smoothly, or stays still on phones that cannot keep up.
+* The default colour is now magenta. A colour you chose is kept.
+* The start page shows the clock only when used as the home app.
+* The notification no longer keeps the previous song when you skip while paused.
+* Proper notification icon on Android 5.0 and later, themed icon on 13 and later.
+* No black band at the bottom of tall screens.

@@ -81,6 +81,7 @@ public final class PlaybackService extends Service {
     private long cachedPositionMs = 0L;
     private long cachedDurationMs = 0L;
     private boolean pausedByTransientFocus = false;
+    private boolean notificationShown = false;
 
     private boolean headphonesOnly = false;
     private String languageCode = "";
@@ -546,6 +547,7 @@ public final class PlaybackService extends Service {
 
         releaseMediaPlayer();
         saveResumePoint();
+        if (!autoPlay) refreshIdleNotification();
         notifyListeners();
 
         try {
@@ -584,6 +586,7 @@ public final class PlaybackService extends Service {
                             } catch (Throwable ignored) {
                             }
                         }
+                        if (!isPlaying) refreshIdleNotification();
                     }
                     notifyListeners();
                 }
@@ -803,9 +806,17 @@ public final class PlaybackService extends Service {
         if (n != null) {
             try {
                 startForeground(NOTIF_ID, n);
+                notificationShown = true;
             } catch (Throwable ignored) {
             }
         }
+    }
+
+    /** The song changed but is not playing. Does nothing before the first notification (queue restored at startup). */
+    private void refreshIdleNotification() {
+        if (!notificationShown) return;
+        stopForeground(false);
+        updateNotification();
     }
 
     private void updateNotification() {
@@ -814,7 +825,10 @@ public final class PlaybackService extends Service {
         if (n != null) {
             try {
                 NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm != null) nm.notify(NOTIF_ID, n);
+                if (nm != null) {
+                    nm.notify(NOTIF_ID, n);
+                    notificationShown = true;
+                }
             } catch (Throwable ignored) {
             }
         }

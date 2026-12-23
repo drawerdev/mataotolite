@@ -146,7 +146,7 @@ AI is used in development.
 
 - [Mataoto](https://github.com/drawerdev/mataoto) — Turn an old Android phone into a music player worth looking at. (Android 5.0+)
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old Android phones. (Android 2.1+)
-- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Bring your own key. (Android 2.3+)
+- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Start free, or bring your own key. (Android 2.3+)
 
 See <https://drawerdev.github.io/> for the full list.
 
@@ -265,7 +265,7 @@ GPL-3.0-or-later。[LICENSE](LICENSE) と [NOTICE](NOTICE) を見てください
 
 - [Mataoto](https://github.com/drawerdev/mataoto) — 古い Android を、眺めて楽しい音楽専用機に。（Android 5.0+）
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — 古い Android のための、通信しない 2 段階認証（TOTP）。（Android 2.1+）
-- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。キーは自分で用意します。（Android 2.3+）
+- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3+）
 
 一覧は <https://drawerdev.github.io/> にあります。
 
