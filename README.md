@@ -5,8 +5,8 @@
 <h1 align="center">Mataoto Lite</h1>
 
 <p align="center">
-  A light music player and home screen for old Android phones.<br>
-  古い Android のための、ホーム画面にもなる軽い音楽プレイヤー。
+  The light edition of Mataoto: a music player and home screen.<br>
+  Mataoto の軽量版。ホーム画面にもなる音楽プレイヤー。
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://github.com/drawerdev/mataotolite/releases/latest"><strong>Download APK</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://drawerdev.github.io/#mataotolite"><strong>Website</strong></a>
+  <a href="https://mataoto.netlify.app/en/#lite"><strong>Website</strong></a>
   &nbsp;·&nbsp;
   <a href="#日本語"><strong>日本語</strong></a>
 </p>
@@ -44,6 +44,28 @@ standard Android View toolkit and no libraries, so it runs on very old devices.
 - Plays music stored on the device.
 - Optional home-screen (launcher) mode.
 - English and Japanese.
+
+### Common questions
+
+#### Is there a music player for Android 4.4, 4.0 or 2.3?
+
+Yes. Mataoto Lite is made for Android 2.1–14. The oldest real phone checked runs Android 2.3.4. [Full table](#tested-by-the-author)
+
+#### Mataoto or Mataoto Lite: which one should I install?
+
+Mataoto on Android 5.0–17. Choose Lite on Android 2.1–4.4, or on phones up to Android 14 if you want it lighter.
+
+#### Can it replace the home screen?
+
+Yes. Turn on "music home" in Settings, then choose it as the home app.
+
+#### Does it work without an internet connection?
+
+Yes, always. It plays the music files on your phone, and it has no `INTERNET` permission.
+
+#### Do headphone and Bluetooth buttons work?
+
+Not yet. Use the buttons on the screen.
 
 ### Download
 
@@ -144,9 +166,10 @@ AI is used in development.
 
 ### Other apps by drawerdev
 
-- [Mataoto](https://github.com/drawerdev/mataoto) — Turn an old Android phone into a music player worth looking at. (Android 5.0+)
-- [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old Android phones. (Android 2.1+)
-- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Start free, or bring your own key. (Android 2.3+)
+- [Mataoto](https://github.com/drawerdev/mataoto) — A music player worth looking at. Turns an old phone into a dedicated player. (Android 5.0–17)
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old and new Android phones. (Android 2.1–17)
+- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old and new Android phones. Start free, or bring your own key. (Android 2.3–17, BlackBerry 10)
+- [TrailPocket](https://github.com/drawerdev/trailpocket) — Offline map, search and walking or cycling routes for old and new Android phones. (Android 4.4–17)
 
 See <https://drawerdev.github.io/> for the full list.
 
@@ -165,6 +188,28 @@ Java と Android 標準の View だけで作り、ライブラリを使ってい
 - 端末に入っている音楽を再生します。
 - ホーム画面（ランチャー）としても使えます。
 - 英語と日本語。
+
+### よくある質問
+
+#### Android 4.4・4.0・2.3 で使える音楽プレイヤーはありますか？
+
+あります。Mataoto Lite は Android 2.1〜14 向けです。確かめた一番古い実機は Android 2.3.4 です。[表を見る](#作者が確かめた範囲)
+
+#### Mataoto と Mataoto Lite、どちらを入れればいいですか？
+
+Android 5.0〜17 は Mataoto です。2.1〜4.4 の端末か、14 までの端末で軽さを優先するなら Lite です。
+
+#### ホーム画面にできますか？
+
+できます。設定の「music home」をオンにして、ホームアプリに選びます。
+
+#### インターネットにつながなくても使えますか？
+
+いつでも使えます。端末の中の曲を再生するアプリで、`INTERNET` の権限がありません。
+
+#### イヤホンや Bluetooth のボタンは使えますか？
+
+まだ使えません。画面のボタンで操作します。
 
 ### 入手
 
@@ -263,9 +308,10 @@ GPL-3.0-or-later。[LICENSE](LICENSE) と [NOTICE](NOTICE) を見てください
 
 ### drawerdev のほかのアプリ
 
-- [Mataoto](https://github.com/drawerdev/mataoto) — 古い Android を、眺めて楽しい音楽専用機に。（Android 5.0+）
-- [Kurakagi](https://github.com/drawerdev/kurakagi) — 古い Android のための、通信しない 2 段階認証（TOTP）。（Android 2.1+）
-- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3+）
+- [Mataoto](https://github.com/drawerdev/mataoto) — 眺めて楽しい音楽プレイヤー。古いスマホを音楽専用機に。（Android 5.0〜17）
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — 通信しない 2 段階認証（TOTP）。古い端末でも、新しい端末でも。（Android 2.1〜17）
+- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い端末でも、新しい端末でも使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3〜17、BlackBerry 10）
+- [TrailPocket](https://github.com/drawerdev/trailpocket) — 通信しない地図。検索と、徒歩・自転車の道案内も。（Android 4.4〜17）
 
 一覧は <https://drawerdev.github.io/> にあります。
 
