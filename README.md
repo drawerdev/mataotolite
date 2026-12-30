@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>Free · No ads · No network access · Android 2.1–14 · 0.2 MB · GPL-3.0-or-later</strong>
+  <strong>Free · No ads · No network access · Android 2.1–14 · 0.2 MB · Works without Google Play services · GPL-3.0-or-later</strong>
 </p>
 
 <p align="center">
@@ -62,6 +62,10 @@ Yes. Turn on "music home" in Settings, then choose it as the home app.
 #### Does it work without an internet connection?
 
 Yes, always. It plays the music files on your phone, and it has no `INTERNET` permission.
+
+#### Does it work on a phone without Google Play services?
+
+Yes. Mataoto Lite is an APK file you install yourself, and it does not use Google Play, Google Play services or a Google account.
 
 #### Do headphone and Bluetooth buttons work?
 
@@ -169,6 +173,7 @@ AI is used in development.
 - [Mataoto](https://github.com/drawerdev/mataoto) — A music player worth looking at. Turns an old phone into a dedicated player. (Android 5.0–17)
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old and new Android phones. (Android 2.1–17)
 - [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old and new Android phones. Start free, or bring your own key. (Android 2.3–17, BlackBerry 10)
+- [PocketHop](https://github.com/drawerdev/pockethop) — iPhone, PC, BlackBerry 10, Windows Phone: connect them all to one Android phone. (Android 2.3–17, BlackBerry 10)
 - [TrailPocket](https://github.com/drawerdev/trailpocket) — Offline map, search and walking or cycling routes for old and new Android phones. (Android 4.4–17)
 
 See <https://drawerdev.github.io/> for the full list.
@@ -206,6 +211,10 @@ Android 5.0〜17 は Mataoto です。2.1〜4.4 の端末か、14 までの端�
 #### インターネットにつながなくても使えますか？
 
 いつでも使えます。端末の中の曲を再生するアプリで、`INTERNET` の権限がありません。
+
+#### Google Play 開発者サービスが無い端末でも使えますか？
+
+使えます。Mataoto Lite は APK のファイルを自分で入れるアプリで、Google Play も、Google Play 開発者サービスも、Google アカウントも使いません。
 
 #### イヤホンや Bluetooth のボタンは使えますか？
 
@@ -311,6 +320,7 @@ GPL-3.0-or-later。[LICENSE](LICENSE) と [NOTICE](NOTICE) を見てください
 - [Mataoto](https://github.com/drawerdev/mataoto) — 眺めて楽しい音楽プレイヤー。古いスマホを音楽専用機に。（Android 5.0〜17）
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — 通信しない 2 段階認証（TOTP）。古い端末でも、新しい端末でも。（Android 2.1〜17）
 - [HauntChat](https://github.com/drawerdev/hauntchat) — 古い端末でも、新しい端末でも使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3〜17、BlackBerry 10）
+- [PocketHop](https://github.com/drawerdev/pockethop) — iPhone も PC も、BlackBerry 10 も Windows Phone も、Android 1 台につながる。（Android 2.3〜17、BlackBerry 10）
 - [TrailPocket](https://github.com/drawerdev/trailpocket) — 通信しない地図。検索と、徒歩・自転車の道案内も。（Android 4.4〜17）
 
 一覧は <https://drawerdev.github.io/> にあります。
