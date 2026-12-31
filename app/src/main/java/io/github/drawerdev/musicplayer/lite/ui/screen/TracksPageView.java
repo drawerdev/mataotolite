@@ -143,7 +143,7 @@ public final class TracksPageView extends LinearLayout {
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setDivider(null);
         listView.setDividerHeight(0);
-        listView.setFastScrollEnabled(true);
+        listView.setVerticalScrollBarEnabled(false);
         listView.setClipChildren(true);
         listView.setClipToPadding(false);
         listView.setPadding(0, 0, 0, t.miniPlayerClearancePx);

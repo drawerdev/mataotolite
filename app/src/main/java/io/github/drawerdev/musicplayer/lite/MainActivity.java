@@ -638,8 +638,9 @@ public final class MainActivity extends Activity implements
         // Background glow & optional album art
         Song cur = appState.getCurrentSong();
         Uri artUri = cur != null ? cur.artworkUri : null;
-        List<Uri> fallbackArts = appState.backgroundArtEnabled
-                ? collectFallbackArtworkUris(artUri)
+        // Art from the library only while no song is selected: a song without art gets none.
+        List<Uri> fallbackArts = appState.backgroundArtEnabled && cur == null
+                ? collectLibraryArtworkUris()
                 : null;
         glowBg.setAccentColor(appState.accentColor);
         boolean art = appState.backgroundArtEnabled && !(top instanceof DeskClockScreenView);
@@ -671,13 +672,13 @@ public final class MainActivity extends Activity implements
         syncProgressTimer();
     }
 
-    private List<Uri> collectFallbackArtworkUris(Uri primaryUri) {
+    private List<Uri> collectLibraryArtworkUris() {
         Set<Uri> seen = new LinkedHashSet<Uri>();
         List<AlbumItem> albums = appState.albums;
         if (albums != null) {
             for (int i = 0; i < albums.size() && seen.size() < 16; i++) {
                 AlbumItem alb = albums.get(i);
-                if (alb != null && alb.artworkUri != null && !alb.artworkUri.equals(primaryUri)) {
+                if (alb != null && alb.artworkUri != null) {
                     seen.add(alb.artworkUri);
                 }
             }
@@ -686,7 +687,7 @@ public final class MainActivity extends Activity implements
         if (songs != null && seen.size() < 16) {
             for (int i = 0; i < songs.size() && seen.size() < 16; i++) {
                 Song song = songs.get(i);
-                if (song != null && song.artworkUri != null && !song.artworkUri.equals(primaryUri)) {
+                if (song != null && song.artworkUri != null) {
                     seen.add(song.artworkUri);
                 }
             }
