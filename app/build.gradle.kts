@@ -29,8 +29,8 @@ android {
         applicationId = "io.github.drawerdev.musicplayer.lite"
         minSdk = 7
         targetSdk = 23
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.0"
     }
 
     signingConfigs {

@@ -1,0 +1,3 @@
+* Mini player disc in three sizes. Standard is smaller than before; the new small one fits inside the bar.
+* The album art background is now shown sharp, a little darker, and fades slowly from one picture to the next.
+* New blur switch for the album art background (off by default).
