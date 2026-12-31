@@ -37,8 +37,8 @@ public final class Theme {
     public static final int BAND_PRESSED_BG = 0xFF2A1B22;
     public static final int DEFAULT_ACCENT = 0xFFD80073;
 
-    // Mini player disc sizes: small, standard, large, extra large.
-    private static final float[] MINI_DISC_DP = {76f, 100f, 124f, 148f};
+    // Mini player disc sizes: small (inside the capsule), standard, large.
+    private static final float[] MINI_DISC_DP = {46f, 76f, 100f};
     public static final int MINI_DISC_DEFAULT_STEP = 1;
 
     public final float density;
@@ -63,6 +63,8 @@ public final class Theme {
     public final int miniPlayerHeightPx;
     public int miniPlayerClearancePx;
     public int miniPlayerDiscPx;
+    /** True when the whole disc sits inside the capsule. */
+    public boolean miniPlayerDiscInside;
     public int miniPlayerBandPx;
     public int miniPlayerOverhangPx;
     public final int miniPlayerMarginPx;
@@ -118,10 +120,11 @@ public final class Theme {
         float maxDp = Math.max(48f,
                 (screenWidthPx / density - (miniPlayerMarginPx + miniPlayerTextInsetPx) / density
                         - 4f - 96f - 110f) / 0.9f);
-        float discDp = Math.min(MINI_DISC_DP[i], maxDp);
+        this.miniPlayerDiscInside = i == 0;
+        float discDp = miniPlayerDiscInside ? MINI_DISC_DP[i] : Math.min(MINI_DISC_DP[i], maxDp);
         this.miniPlayerDiscPx = dp(discDp);
         this.miniPlayerBandPx = dp(64f);
-        this.miniPlayerOverhangPx = Math.round(miniPlayerDiscPx * 0.1f);
+        this.miniPlayerOverhangPx = miniPlayerDiscInside ? 0 : Math.round(miniPlayerDiscPx * 0.1f);
         this.miniPlayerClearancePx = miniPlayerBandPx + miniPlayerOverhangPx
                 + miniPlayerBottomGapPx + dp(16f);
     }

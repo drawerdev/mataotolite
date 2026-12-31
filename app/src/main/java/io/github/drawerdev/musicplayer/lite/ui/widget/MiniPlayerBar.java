@@ -26,7 +26,8 @@ import io.github.drawerdev.musicplayer.lite.ui.AppState;
 import io.github.drawerdev.musicplayer.lite.ui.Theme;
 
 /**
- * Floating bottom capsule with a disc peeking out above it and cut off at the screen edge.
+ * Floating bottom capsule with a disc peeking out above it and cut off at the screen edge,
+ * or, at the small size, sitting wholly inside it.
  * Tap the capsule to open now playing, fling it sideways for the previous or next track.
  */
 public final class MiniPlayerBar extends ViewGroup {
@@ -192,6 +193,9 @@ public final class MiniPlayerBar extends ViewGroup {
     }
 
     private int discLeft(int width) {
+        if (appState.theme.miniPlayerDiscInside) {
+            return bandRight(width) - appState.theme.dp(9f) - appState.theme.miniPlayerDiscPx;
+        }
         return width - insetRight - Math.round(appState.theme.miniPlayerDiscPx * 0.9f);
     }
 
@@ -203,6 +207,10 @@ public final class MiniPlayerBar extends ViewGroup {
         return insetLeft + appState.theme.miniPlayerMarginPx;
     }
 
+    private int bandRight(int width) {
+        return width - insetRight - appState.theme.miniPlayerMarginPx;
+    }
+
     private int textLeft() {
         return bandLeft() + appState.theme.miniPlayerTextInsetPx;
     }
@@ -212,8 +220,11 @@ public final class MiniPlayerBar extends ViewGroup {
         return bandLeft() + appState.theme.dp(28f);
     }
 
-    /** Where the disc's edge crosses the top of the capsule. */
+    /** Where the disc's edge crosses the top of the capsule, or before the rounded corner. */
     private int progressRight(int width) {
+        if (appState.theme.miniPlayerDiscInside) {
+            return bandRight(width) - appState.theme.dp(28f);
+        }
         return discLeft(width) + Math.round(appState.theme.miniPlayerDiscPx * 0.2f);
     }
 
@@ -228,7 +239,9 @@ public final class MiniPlayerBar extends ViewGroup {
         int buttonTop = top + (theme.miniPlayerBandPx - theme.dp(48f)) / 2;
         place(playBtn, playLeft(width), buttonTop);
         place(nextBtn, playLeft(width) + theme.dp(48f), buttonTop);
-        place(discView, discLeft(width), 0);
+        int discTop = theme.miniPlayerDiscInside
+                ? top + (theme.miniPlayerBandPx - theme.miniPlayerDiscPx) / 2 : 0;
+        place(discView, discLeft(width), discTop);
     }
 
     private static void place(View child, int left, int top) {

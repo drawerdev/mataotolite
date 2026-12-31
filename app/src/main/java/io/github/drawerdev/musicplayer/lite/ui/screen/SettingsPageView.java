@@ -764,6 +764,15 @@ public final class SettingsPageView extends ScrollView {
                 appState.setBackgroundArtEnabled(!appState.backgroundArtEnabled);
             }
         });
+        if (appState.backgroundArtEnabled) {
+            addToggleRow(ctx, t, s.backgroundArtBlur, s.backgroundArtBlurDesc,
+                    appState.backgroundArtBlurEnabled, new OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            appState.setBackgroundArtBlurEnabled(!appState.backgroundArtBlurEnabled);
+                        }
+                    });
+        }
 
         addGridCountPicker(ctx, t, s.albumGrid, s.albumGridDesc, appState.albumGridColumns, new ChoiceAction() {
             @Override
@@ -846,7 +855,7 @@ public final class SettingsPageView extends ScrollView {
         col.addView(sub);
 
         MetroTileView.WrapLayout chips = new MetroTileView.WrapLayout(ctx, t.dp(8f), t.dp(8f));
-        String[] labels = { s.miniDiscSmall, s.miniDiscStandard, s.miniDiscLarge, s.miniDiscExtraLarge };
+        String[] labels = { s.miniDiscSmall, s.miniDiscStandard, s.miniDiscLarge };
         for (int i = 0; i < labels.length; i++) {
             final int step = i;
             chips.addView(createChip(ctx, t, labels[i], appState.miniPlayerDiscSize == step, new OnClickListener() {

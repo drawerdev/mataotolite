@@ -26,6 +26,8 @@ public final class Strings {
     public final String language;
     public final String backgroundArt;
     public final String backgroundArtDesc;
+    public final String backgroundArtBlur;
+    public final String backgroundArtBlurDesc;
     public final String albumGrid;
     public final String albumGridDesc;
     public final String artistGrid;
@@ -38,7 +40,6 @@ public final class Strings {
     public final String miniDiscSmall;
     public final String miniDiscStandard;
     public final String miniDiscLarge;
-    public final String miniDiscExtraLarge;
     // equalizer
     public final String enableEqualizer;
     public final String preset;
@@ -206,7 +207,9 @@ public final class Strings {
             hideLicenseText = "全文を閉じる";
             language = "言語";
             backgroundArt = "背景にアルバムアート";
-            backgroundArtDesc = "再生中のアルバムアートを背景にぼかして表示します";
+            backgroundArtDesc = "再生中のアルバムアートを背景に表示します";
+            backgroundArtBlur = "ぼかし";
+            backgroundArtBlurDesc = "背景のアルバムアートをぼかします";
             albumGrid = "アルバムの表示";
             albumGridDesc = "1行に並べるタイルの数";
             artistGrid = "アーティストの表示";
@@ -219,7 +222,6 @@ public final class Strings {
             miniDiscSmall = "小";
             miniDiscStandard = "標準";
             miniDiscLarge = "大";
-            miniDiscExtraLarge = "特大";
             enableEqualizer = "イコライザーを有効にする";
             preset = "プリセット";
             bands = "バンド";
@@ -373,7 +375,9 @@ public final class Strings {
             hideLicenseText = "hide full text";
             language = "language";
             backgroundArt = "album art background";
-            backgroundArtDesc = "show blurred now-playing art behind the app";
+            backgroundArtDesc = "show now-playing art behind the app";
+            backgroundArtBlur = "blur";
+            backgroundArtBlurDesc = "blur the album art background";
             albumGrid = "album grid";
             albumGridDesc = "tiles per row";
             artistGrid = "artist grid";
@@ -386,7 +390,6 @@ public final class Strings {
             miniDiscSmall = "small";
             miniDiscStandard = "standard";
             miniDiscLarge = "large";
-            miniDiscExtraLarge = "extra large";
             enableEqualizer = "enable equalizer";
             preset = "preset";
             bands = "bands";

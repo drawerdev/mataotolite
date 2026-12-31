@@ -32,6 +32,7 @@ public final class SettingsStore {
     public static final String KEY_LANGUAGE = "app_language";
 
     public static final String KEY_BACKGROUND_ART = "background_album_art";
+    public static final String KEY_BACKGROUND_ART_BLUR = "background_art_blur_enabled";
     public static final String KEY_DISC_ROTATION = "disc_rotation_enabled";
     public static final String KEY_MINI_PLAYER_DISC_SIZE = "mini_player_disc_size";
     public static final String KEY_DESK_CLOCK_NIGHT = "desk_clock_night";
@@ -170,6 +171,14 @@ public final class SettingsStore {
         save(prefs.edit().putBoolean(KEY_BACKGROUND_ART, enabled));
     }
 
+    public boolean getBackgroundArtBlurEnabled() {
+        return prefs.getBoolean(KEY_BACKGROUND_ART_BLUR, false);
+    }
+
+    public void saveBackgroundArtBlurEnabled(boolean enabled) {
+        save(prefs.edit().putBoolean(KEY_BACKGROUND_ART_BLUR, enabled));
+    }
+
     public boolean getDiscRotationEnabled() {
         return prefs.getBoolean(KEY_DISC_ROTATION, false);
     }
@@ -178,7 +187,7 @@ public final class SettingsStore {
         save(prefs.edit().putBoolean(KEY_DISC_ROTATION, enabled));
     }
 
-    /** 0 = small, 1 = standard, 2 = large, 3 = extra large. */
+    /** 0 = small, 1 = standard, 2 = large. */
     public int getMiniPlayerDiscSize() {
         return prefs.getInt(KEY_MINI_PLAYER_DISC_SIZE, 1);
     }

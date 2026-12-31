@@ -635,7 +635,7 @@ public final class MainActivity extends Activity implements
             miniPlayerBar.setVisibility(View.GONE);
         }
 
-        // Background glow & optional blurred album art
+        // Background glow & optional album art
         Song cur = appState.getCurrentSong();
         Uri artUri = cur != null ? cur.artworkUri : null;
         List<Uri> fallbackArts = appState.backgroundArtEnabled
@@ -643,7 +643,8 @@ public final class MainActivity extends Activity implements
                 : null;
         glowBg.setAccentColor(appState.accentColor);
         boolean art = appState.backgroundArtEnabled && !(top instanceof DeskClockScreenView);
-        glowBg.setBackgroundArt(art, artUri, fallbackArts, appState.imageLoader);
+        glowBg.setBackgroundArt(art, appState.backgroundArtBlurEnabled, artUri, fallbackArts,
+                appState.imageLoader);
 
         // Lock screen player flag & keep-screen-on flag
         Window w = getWindow();

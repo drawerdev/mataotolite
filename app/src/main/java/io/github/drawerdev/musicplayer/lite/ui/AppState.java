@@ -103,6 +103,7 @@ public final class AppState implements PlaybackService.Listener {
     public String searchQuery = "";
 
     public boolean backgroundArtEnabled = false;
+    public boolean backgroundArtBlurEnabled = false;
     public boolean discRotationEnabled = false;
     public int miniPlayerDiscSize = Theme.MINI_DISC_DEFAULT_STEP;
     public int albumGridColumns;
@@ -211,8 +212,9 @@ public final class AppState implements PlaybackService.Listener {
         this.sortCriteria = settings.getSongsSortCriteria();
         this.sortAscending = settings.getSongsSortAscending();
         this.backgroundArtEnabled = settings.getBackgroundArtEnabled();
+        this.backgroundArtBlurEnabled = settings.getBackgroundArtBlurEnabled();
         this.discRotationEnabled = settings.getDiscRotationEnabled();
-        this.miniPlayerDiscSize = Math.max(0, Math.min(3, settings.getMiniPlayerDiscSize()));
+        this.miniPlayerDiscSize = Math.max(0, Math.min(2, settings.getMiniPlayerDiscSize()));
         this.theme.applyMiniPlayerDiscSize(this.miniPlayerDiscSize);
         this.albumGridColumns = clampGrid(settings.getAlbumGridColumns(theme.defaultAlbumCols()), 2, 4);
         this.artistGridColumns = clampGrid(settings.getArtistGridColumns(theme.defaultArtistCols()), 2, 4);
@@ -1056,6 +1058,12 @@ public final class AppState implements PlaybackService.Listener {
         notifySettingsListeners();
     }
 
+    public void setBackgroundArtBlurEnabled(boolean enabled) {
+        this.backgroundArtBlurEnabled = enabled;
+        settings.saveBackgroundArtBlurEnabled(enabled);
+        notifySettingsListeners();
+    }
+
     public void setDiscRotationEnabled(boolean enabled) {
         this.discRotationEnabled = enabled;
         settings.saveDiscRotationEnabled(enabled);
@@ -1063,7 +1071,7 @@ public final class AppState implements PlaybackService.Listener {
     }
 
     public void setMiniPlayerDiscSize(int step) {
-        this.miniPlayerDiscSize = Math.max(0, Math.min(3, step));
+        this.miniPlayerDiscSize = Math.max(0, Math.min(2, step));
         settings.saveMiniPlayerDiscSize(this.miniPlayerDiscSize);
         theme.applyMiniPlayerDiscSize(this.miniPlayerDiscSize);
         notifySettingsListeners();
